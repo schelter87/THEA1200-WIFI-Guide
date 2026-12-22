@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<!-- Diese Datei wird von tools/build_page.py aus README.md und README.en.md erzeugt. Nicht von Hand bearbeiten. -->
+<html lang="de" class="nojs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THEA1200 per WLAN ins Internet – Anleitung · schelter87</title>
+<meta name="description" content="Schritt-für-Schritt-Anleitung: den THEA1200 mit einem ESP32-S3 und MiamiDX per WLAN ins Internet bringen – mit Firmware-Bau unter Windows, Workbench-Einrichtung und Fehlersuche.">
+<link rel="canonical" href="https://schelter87.github.io/THEA1200-WIFI-Guide/">
+<link rel="alternate" hreflang="de" href="https://schelter87.github.io/THEA1200-WIFI-Guide/">
+<link rel="alternate" hreflang="en" href="https://schelter87.github.io/THEA1200-WIFI-Guide/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://schelter87.github.io/THEA1200-WIFI-Guide/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="schelter87">
+<meta property="og:title" content="THEA1200 per WLAN ins Internet – Anleitung">
+<meta property="og:description" content="Schritt-für-Schritt-Anleitung: den THEA1200 mit einem ESP32-S3 und MiamiDX per WLAN ins Internet bringen – mit Firmware-Bau unter Windows, Workbench-Einrichtung und Fehlersuche.">
+<meta property="og:url" content="https://schelter87.github.io/THEA1200-WIFI-Guide/">
+<meta property="og:locale" content="de_DE">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="THEA1200 per WLAN ins Internet – Anleitung">
+<meta name="twitter:description" content="Schritt-für-Schritt-Anleitung: den THEA1200 mit einem ESP32-S3 und MiamiDX per WLAN ins Internet bringen – mit Firmware-Bau unter Windows, Workbench-Einrichtung und Fehlersuche.">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"VT323";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/vt323-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#000;--ink:#e9e4d8;--dim:#a8a397;--green:#7dffa0;--line:#2a2a2a;--panel:#0d0d0d;--warn:#ffd27d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;overflow-wrap:break-word}
+a{color:var(--green);text-underline-offset:3px}
+a:hover{color:#b6ffc9}
+a:focus-visible,button:focus-visible,pre:focus-visible,.table-wrap:focus-visible{outline:3px solid var(--green);outline-offset:3px;border-radius:2px}
+.skip{position:absolute;left:12px;top:-60px;background:var(--green);color:#000;padding:8px 14px;font-weight:500;z-index:10}
+.skip:focus{top:12px}
+.top{max-width:900px;margin:0 auto;padding:22px 20px 10px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.back{font-family:VT323,monospace;font-size:22px;text-decoration:none}
+.back .cur{animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.langs{display:flex;gap:6px;margin:0;padding:0;list-style:none}
+.langs a{display:inline-block;padding:4px 12px;border:1px solid #6b6b6b;border-radius:3px;color:var(--ink);text-decoration:none;font-family:VT323,monospace;font-size:21px}
+.langs a[aria-current="true"]{border-color:var(--green);color:var(--green)}
+main{max-width:900px;margin:0 auto;padding:10px 20px 40px}
+article+article{margin-top:48px;border-top:1px solid var(--line);padding-top:24px}
+.js article+article{margin-top:0;border-top:0;padding-top:0}
+.js article[hidden]{display:none}
+h1,h2,h3{font-family:VT323,monospace;font-weight:400;line-height:1.15;color:var(--green)}
+h1{font-size:44px;margin:28px 0 14px;text-shadow:0 0 12px rgba(125,255,160,.3)}
+h2{font-size:34px;margin:44px 0 12px;padding-top:8px;border-top:1px solid var(--line)}
+h3{font-size:27px;margin:30px 0 8px;color:var(--ink)}
+p,ul,ol{margin:0 0 14px}
+li{margin:4px 0}
+strong{font-weight:500;color:#fff}
+code{font-family:ui-monospace,"Cascadia Mono",Consolas,"DejaVu Sans Mono",monospace;font-size:.88em;background:#151515;border:1px solid var(--line);border-radius:3px;padding:1px 5px}
+.code{position:relative;margin:0 0 16px}
+pre{margin:0;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--green);border-radius:3px;padding:14px 16px;padding-top:40px;overflow-x:auto;line-height:1.5}
+pre code{background:none;border:0;padding:0;font-size:14.5px;white-space:pre;color:var(--ink)}
+.copy{position:absolute;top:6px;right:6px;font:inherit;font-size:14px;line-height:1;padding:7px 12px;background:#111;color:var(--ink);border:1px solid #777;border-radius:3px;cursor:pointer}
+.copy:hover{border-color:var(--green);color:var(--green)}
+.copy.ok{border-color:var(--green);color:var(--green)}
+.nojs .copy{display:none}
+.table-wrap{overflow-x:auto;margin:0 0 18px;border:1px solid var(--line);border-radius:3px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{background:#111;font-weight:500;color:#fff}
+tr:last-child td{border-bottom:0}
+.note{margin:0 0 18px;padding:12px 16px;border:1px solid var(--line);border-left:3px solid var(--green);background:var(--panel);border-radius:3px}
+.note.warn{border-left-color:var(--warn)}
+.note p{margin:0}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0 0}
+hr+h2{border-top:0;padding-top:0}
+footer{max-width:900px;margin:0 auto;padding:20px;border-top:1px solid var(--line);color:var(--dim);font-size:14px}
+footer a{color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:600px){body{font-size:16px}h1{font-size:36px}h2{font-size:29px}h3{font-size:24px}th,td{padding:7px 9px}table{font-size:14.5px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{
+  :root{color-scheme:light}
+  body{background:#fff;color:#000;font-size:11pt}
+  .skip,.top,.copy,footer .no-print{display:none!important}
+  h1,h2,h3,strong,th{color:#000;text-shadow:none}
+  a{color:#000}
+  main a[href^="http"]::after{content:" (" attr(href) ")";font-size:9pt;word-break:break-all}
+  pre,.note,.table-wrap{background:#fff;border-color:#999;overflow:visible}
+  pre code{white-space:pre-wrap;color:#000}
+  code{background:#f2f2f2;border-color:#ccc;color:#000}
+  th{background:#eee}
+  h2,h3{break-after:avoid}
+  pre,table,.note{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen · Skip to content</a>
+<header class="top">
+  <a class="back" href="https://schelter87.github.io/" aria-label="Zur Startseite schelter87.github.io"><span aria-hidden="true">← schelter87.github.io<span class="cur">_</span></span></a>
+  <nav aria-label="Sprache / Language">
+    <ul class="langs">
+      <li><a href="?lang=de" data-lang-link="de" hreflang="de" lang="de" aria-current="true">Deutsch</a></li>
+      <li><a href="?lang=en" data-lang-link="en" hreflang="en" lang="en" aria-current="false">English</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="inhalt">
+<article id="lang-de" lang="de">
+<h1 id="de-thea1200-per-wlan-ins-internet">THEA1200 per WLAN ins Internet</h1>
+<p>Diese Anleitung beschreibt, wie man den <strong>THEA1200</strong> von Retro Games Ltd. mit einem <strong>ESP32-S3</strong> als USB-WLAN-Adapter ins Internet bringt – inklusive aller Stolperfallen, die beim ersten Aufbau aufgetreten sind.</p>
+<p>Grundlage ist das Open-Source-Projekt <strong><a href="https://github.com/DIYTechnologist/thea1200_esp_wifi">DIYTechnologist/thea1200_esp_wifi</a></strong>. Diese Anleitung ergänzt es um eine ausführliche Beschreibung für Windows-Nutzer, die Einrichtung auf der Workbench und eine wichtige Abweichung bei bestimmten Boards (siehe <a href="#de-5-thea1200-serielle-schnittstelle-freischalten">Schritt 5</a>).</p>
+<aside class="note warn"><p>⚠️ <strong>Inoffiziell und auf eigenes Risiko.</strong> Weder Retro Games Ltd. noch der Autor des ESP32-Projekts unterstützen diese Anleitung. Vor Änderungen immer Sicherungskopien anlegen.</p></aside>
+<hr>
+<h2 id="de-inhalt">Inhalt</h2>
+<ol><li><a href="#de-1-so-funktioniert-es">So funktioniert es</a></li><li><a href="#de-2-benötigte-hardware">Benötigte Hardware</a></li><li><a href="#de-3-firmware-bauen-und-flashen-windows--wsl">Firmware bauen und flashen (Windows + WSL)</a></li><li><a href="#de-4-wlan-zugangsdaten-auf-den-esp32-schreiben">WLAN-Zugangsdaten auf den ESP32 schreiben</a></li><li><a href="#de-5-thea1200-serielle-schnittstelle-freischalten">THEA1200: serielle Schnittstelle freischalten</a></li><li><a href="#de-6-software-für-die-workbench-besorgen">Software für die Workbench besorgen</a></li><li><a href="#de-7-auf-dem-amiga-entpacken-und-installieren">Auf dem Amiga entpacken und installieren</a></li><li><a href="#de-8-miamidx-einrichten">MiamiDX einrichten</a></li><li><a href="#de-9-verbindung-testen">Verbindung testen</a></li><li><a href="#de-10-fehlersuche">Fehlersuche</a></li><li><a href="#de-11-tipps-zur-bedienung">Tipps zur Bedienung</a></li></ol>
+<hr>
+<h2 id="de-1-so-funktioniert-es">1. So funktioniert es</h2>
+<p>Der THEA1200 hat weder WLAN noch Ethernet. Intern läuft Linux mit einer angepassten Version des Amiga-Emulators Amiberry.</p>
+<p>Der Trick: Ein ESP32-S3 wird per USB angeschlossen und meldet sich unter Linux als serielle Schnittstelle. Amiberry leitet die emulierte serielle Schnittstelle des Amiga (<code>serial.device</code>) dorthin weiter. Auf dem ESP32 läuft ein PPP-Server, der die Daten per WLAN ins Internet weiterreicht. Auf dem Amiga baut der TCP/IP-Stack <strong>MiamiDX</strong> die PPP-Verbindung auf.</p>
+<div class="code"><button type="button" class="copy" data-target="de-code-1" aria-label="Code kopieren">Kopieren</button><pre data-label="Code"><code id="de-code-1">Amiga (MiamiDX) → serial.device → Amiberry → USB → ESP32-S3 (PPP-Server) → WLAN → Internet</code></pre></div>
+<p>Der ESP32 vergibt per PPP automatisch die Adressen: Amiga <code>10.77.0.2</code>, ESP32 (Gateway) <code>10.77.0.1</code>.</p>
+<hr>
+<h2 id="de-2-benötigte-hardware">2. Benötigte Hardware</h2>
+<h3 id="de-esp32-s3-board--auf-den-usb-chip-achten">ESP32-S3-Board – auf den USB-Chip achten!</h3>
+<p>Der Linux-Kernel des THEA1200 erkennt nur bestimmte USB-Seriell-Chips.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Tabelle 1"><table><thead><tr><th scope="col">USB-Chip auf dem Board</th><th scope="col">Funktioniert am THEA1200?</th></tr></thead><tbody><tr><td><strong>CH343</strong> (CDC-ACM)</td><td>✅ ja – empfohlen</td></tr><tr><td>FTDI (FT232 / FT231X)</td><td>✅ laut Projekt ja</td></tr><tr><td>CP2102 / CP2104</td><td>❌ nein</td></tr><tr><td>CH340</td><td>❌ nein</td></tr><tr><td>nur nativer USB-Anschluss, ohne Wandler-Chip</td><td>❌ derzeit nicht (im Projekt noch nicht umgesetzt)</td></tr></tbody></table></div>
+<p><strong>Getestet und funktionierend:</strong> Waveshare <strong>ESP32-S3-DEV-KIT-N16R8</strong> (WROOM-1-Modul, CH343 + CH334 auf der Platine). Die Variante <strong>N8R8</strong> ist baugleich bis auf den kleineren Flash-Speicher und sollte genauso funktionieren.</p>
+<p>Nicht geeignet bzw. nicht empfohlen:</p>
+<ul><li><strong>ESP32-S3-Nano</strong> und ähnliche Mini-Boards: haben nur den nativen USB-Anschluss, keinen CH343.</li><li>Varianten mit <strong>WROOM-2-Modul</strong> (z. B. „N32R16V“, 32 MB Flash): nutzen Octal-SPI-Flash und bräuchten eine angepasste Build-Konfiguration.</li></ul>
+<p>Bei günstigen „DevKitC-1“-Nachbauten unbedingt in der Artikelbeschreibung auf <strong>CH343</strong> achten – optisch gleiche Boards gibt es auch mit CP2102 oder CH340.</p>
+<p>Ob das Board mit oder ohne aufgelötete Stiftleisten kommt, ist egal; die Pins werden nicht benutzt.</p>
+<h3 id="de-außerdem">Außerdem</h3>
+<ul><li><strong>USB-Kabel mit Datenleitungen</strong> (kein reines Ladekabel), passend zum Board (meist USB-C auf USB-A).</li><li><strong>2,4-GHz-WLAN</strong> – der ESP32 kann kein 5 GHz.</li><li>Ein <strong>USB-Stick</strong> für den Datenaustausch mit dem THEA1200.</li><li>Ein PC zum Bauen der Firmware (hier beschrieben: Windows 10/11).</li></ul>
+<hr>
+<h2 id="de-3-firmware-bauen-und-flashen-windows--wsl">3. Firmware bauen und flashen (Windows + WSL)</h2>
+<p>Das Projekt stellt (Stand dieser Anleitung) <strong>keine fertige Firmware</strong> bereit; sie muss mit ESP-IDF gebaut werden. Die Build-Befehle sind für Linux gedacht. Unter Windows geht das am einfachsten mit <strong>WSL</strong> (Linux in Windows).</p>
+<h3 id="de-31-virtualisierung-aktivieren">3.1 Virtualisierung aktivieren</h3>
+<p>WSL2 braucht die Hardware-Virtualisierung der CPU.</p>
+<ul><li>Prüfen: Task-Manager → <strong>Leistung → CPU</strong> → „Virtualisierung: <strong>Aktiviert</strong>“?</li><li>Falls deaktiviert: im BIOS/UEFI einschalten. Bei AMD heißt die Option meist <strong>SVM Mode</strong>, bei Intel <strong>Intel Virtualization Technology / VT-x</strong>.</li></ul>
+<h3 id="de-32-wsl-mit-ubuntu-2404-installieren">3.2 WSL mit Ubuntu 24.04 installieren</h3>
+<aside class="note warn"><p>⚠️ <strong>Wichtig: Ubuntu 24.04 verwenden, nicht neuer.</strong> Laut Projekt braucht der ESP-IDF-Installer <strong>Python 3.9 bis 3.13</strong>. Neuere Ubuntu-Versionen bringen ein zu neues Python mit.</p></aside>
+<p>In einer PowerShell <strong>als Administrator</strong>:</p>
+<div class="code"><button type="button" class="copy" data-target="de-code-2" aria-label="Code kopieren">Kopieren</button><pre data-label="Code (powershell)"><code id="de-code-2" class="language-powershell">wsl --install -d Ubuntu-24.04</code></pre></div>
+<p>Falls eine Fehlermeldung zur „VM-Plattform“ kommt:</p>
+<div class="code"><button type="button" class="copy" data-target="de-code-3" aria-label="Code kopieren">Kopieren</button><pre data-label="Code (powershell)"><code id="de-code-3" class="language-powershell">wsl.exe --install --no-distribution</code></pre></div>
+<p>… dann den PC neu starten und den ersten Befehl wiederholen. Beim ersten Start fragt Ubuntu nach einem Linux-Benutzernamen und Passwort.</p>
+<p>Wichtig ist, später auch wirklich <strong>diese</strong> Ubuntu-Version zu öffnen:</p>
+<div class="code"><button type="button" class="copy" data-target="de-code-4" aria-label="Code kopieren">Kopieren</button><pre data-label="Code (powershell)"><code id="de-code-4" class="language-powershell">wsl -l -v                 # zeigt alle installierten Linux-Versionen
+wsl -d Ubuntu-24.04       # startet gezielt Ubuntu 24.04</code></pre></div>
+<p>Im Ubuntu-Fenster kontrollieren: <code>python3 --version</code> sollte <strong>3.12.x</strong> zeigen.</p>
+<aside class="note"><p>💡 Die Befehle in Abschnitt 3.3 bis 4 gehören ins <strong>Ubuntu-Fenster</strong> (Eingabezeile <code>benutzer@rechner:~$</code>), nicht in die PowerShell (<code>PS C:\...&gt;</code>). In der PowerShell funktionieren weder <code>~</code> noch <code>make</code> oder <code>.sh</code>-Skripte wie erwartet.</p></aside>
+<h3 id="de-33-werkzeuge-esp-idf-und-projekt-installieren-im-ubuntu-fenster">3.3 Werkzeuge, ESP-IDF und Projekt installieren (im Ubuntu-Fenster)</h3>
+<div class="code"><button type="button" class="copy" data-target="de-code-5" aria-label="Code kopieren">Kopieren</button><pre data-label="Code (bash)"><code id="de-code-5" class="language-bash">cd ~
+sudo apt update
+sudo apt install -y git wget flex bison gperf python3 python3-pip python3-venv cmake ninja-build ccache libffi-dev libssl-dev dfu-util libusb-1.0-0 make
+sudo usermod -aG dialout $USER
+
+mkdir -p ~/esp
+git clone -b v6.0.1 --recursive https://github.com/espressif/esp-idf.git ~/esp/esp-idf
+cd ~/esp/esp-idf &amp;&amp; ./install.sh esp32s3
+
+git clone https://github.com/DIYTechnologist/thea1200_esp_wifi.git ~/thea1200_esp_wifi</code></pre></div>
+<p>Am Ende von <code>install.sh</code> sollte „All done!“ stehen.</p>
+<p>Danach einmal WSL neu starten, damit die <code>dialout</code>-Rechte greifen – in der PowerShell:</p>
+<div class="code"><button type="button" class="copy" data-target="de-code-6" aria-label="Code kopieren">Kopieren</button><pre data-label="Code (powershell)"><code id="de-code-6" class="language-powershell">wsl --shutdown</code></pre></div>
+<h3 id="de-34-esp32-an-wsl-durchreichen-usbipd">3.4 ESP32 an WSL durchreichen (usbipd)</h3>
+<p>WSL sieht USB-Geräte nicht von selbst. Dafür gibt es <strong>usbipd-win</strong>:</p>
+<div class="code"><button type="button" class="copy" data-target="de-code-7" aria-label="Code kopieren">Kopieren</button><pre data-label="Code (powershell)"><code id="de-code-7" class="language-powershell">winget install --exact dorssel.usbipd-win</code></pre></div>
+<p>Danach die PowerShell schließen und neu öffnen (als Administrator), ESP32 anstecken:</p>
+<div class="code"><button type="button" class="copy" data-target="de-code-8" aria-label="Code kopieren">Kopieren</button><pre data-label="Code (powershell)"><code id="de-code-8" class="language-powershell">usbipd list</code></pre></div>
+<p>Boards wie das Waveshare DEV-KIT erscheinen hier <strong>zweimal</strong>:</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Tabelle 2"><table><thead><tr><th scope="col">Eintrag (Beispiel)</th><th scope="col">Was ist das?</th></tr></thead><tbody><tr><td><code>303a:1001</code> „USB JTAG/serial debug unit“</td><td>nativer USB-Anschluss des ESP32 – <strong>nicht</strong> verwenden</td></tr><tr><td><code>1a86:55d3</code> „USB-Enhanced-SERIAL CH343“</td><td>der CH343 – <strong>diesen</strong> verwenden</td></tr></tbody></table></div>
+<p>Mit der BUSID des <strong>CH343</strong> (ganz links in der Liste, z. B. <code>1-2</code>):</p>
+<div class="code"><button type="button" class="copy" data-target="de-code-9" aria-label="Code kopieren">Kopieren</button><pre data-label="Code (powershell)"><code id="de-code-9" class="language-powershell">usbipd bind --busid &lt;BUSID&gt;
+usbipd attach --wsl --busid &lt;BUSID&gt;</code></pre></div>
+<p>Dabei muss ein Ubuntu-Fenster geöffnet sein. <code>bind</code> ist nur einmal nötig; <code>attach</code> muss nach jedem Neustart von Windows/WSL und nach jedem Abstecken wiederholt werden.</p>
+<p>Im Ubuntu-Fenster prüfen:</p>
+<div class="code"><button type="button" class="copy" data-target="de-code-10" aria-label="Code kopieren">Kopieren</button><pre data-label="Code (bash)"><code id="de-code-10" class="language-bash">ls /dev/ttyACM*</code></pre></div>
+<h3 id="de-35-bauen-und-flashen-im-ubuntu-fenster">3.5 Bauen und flashen (im Ubuntu-Fenster)</h3>
+<div class="code"><button type="button" class="copy" data-target="de-code-11" aria-label="Code kopieren">Kopieren</button><pre data-label="Code (bash)"><code id="de-code-11" class="language-bash">. ~/esp/esp-idf/export.sh
+cd ~/thea1200_esp_wifi
+make set-target
+make build
+make flash PORT=/dev/ttyACM0</code></pre></div>
+<p>Erfolgreich, wenn am Ende mehrfach „Hash of data verified“ und „Hard resetting via RTS pin… Done“ steht. Die vielen <code>NOTE:</code>-Meldungen während des Builds sind nur Hinweise.</p>
+<aside class="note"><p>💡 In WSL ist der CH343 meist <code>/dev/ttyACM0</code>, weil nur dieser eine Anschluss an Ubuntu durchgereicht wird. <code>ttyACM1</code> spielt erst am THEA1200 eine Rolle (siehe <a href="#de-5-thea1200-serielle-schnittstelle-freischalten">Schritt 5</a>).</p></aside>
+<hr>
+<h2 id="de-4-wlan-zugangsdaten-auf-den-esp32-schreiben">4. WLAN-Zugangsdaten auf den ESP32 schreiben</h2>
+<div class="code"><button type="button" class="copy" data-target="de-code-12" aria-label="Code kopieren">Kopieren</button><pre data-label="Code (bash)"><code id="de-code-12" class="language-bash">cd ~/thea1200_esp_wifi
+cp wifi_credentials.csv.example wifi_credentials.csv
+cat wifi_credentials.csv      # Aufbau ansehen
+nano wifi_credentials.csv     # bearbeiten</code></pre></div>
+<aside class="note warn"><p>⚠️ <strong>Stolperfalle:</strong> Die Beispieldatei enthält Erklärzeilen mit <code>#</code> davor. Nicht einfach die Raute vor einer <strong>Erklärzeile</strong> löschen – sonst landet deren Text im WLAN-Namen. Die Datenzeile muss <strong>direkt mit dem WLAN-Namen beginnen</strong>, im Format, das die Beispielzeile vorgibt.</p></aside>
+<p>In nano: speichern mit <strong>Strg+O</strong>, Enter, beenden mit <strong>Strg+X</strong>.</p>
+<div class="code"><button type="button" class="copy" data-target="de-code-13" aria-label="Code kopieren">Kopieren</button><pre data-label="Code (bash)"><code id="de-code-13" class="language-bash">make provision PORT=/dev/ttyACM0</code></pre></div>
+<p>Kontrolle: In der letzten Zeile muss exakt <code>Provisioned SSID &#x27;&lt;dein WLAN-Name&gt;&#x27;</code> stehen – ohne zusätzlichen Text.</p>
+<p>Optionaler Test, ob der PPP-Server antwortet:</p>
+<div class="code"><button type="button" class="copy" data-target="de-code-14" aria-label="Code kopieren">Kopieren</button><pre data-label="Code (bash)"><code id="de-code-14" class="language-bash">make probe PORT=/dev/ttyACM0</code></pre></div>
+<p>Erwartet: <code>PASS: ESP32 PPP server responded with PPP/LCP frames.</code></p>
+<p>Danach ist am PC nichts mehr zu tun. Den ESP32 an einen USB-Port des THEA1200 stecken.</p>
+<hr>
+<h2 id="de-5-thea1200-serielle-schnittstelle-freischalten">5. THEA1200: serielle Schnittstelle freischalten</h2>
+<p>Der THEA1200 hat im Systemmanager keine Einstellung für die serielle Schnittstelle. Die Weiterleitung wird in der Amiberry-Konfigurationsdatei eingetragen.</p>
+<p>Im getesteten Aufbau lagen die Workbench-Festplatten und die Konfiguration auf dem USB-Stick:</p>
+<div class="code"><button type="button" class="copy" data-target="de-code-15" aria-label="Code kopieren">Kopieren</button><pre data-label="Code"><code id="de-code-15">thea1200_system.uae   ← Amiberry-Konfiguration
+thea1200_system.vhd   ← Laufwerk &quot;System&quot;
+thea1200_work.vhd     ← Laufwerk &quot;Work&quot;</code></pre></div>
+<aside class="note warn"><p>⚠️ <strong>Vorher:</strong> THEA1200 ausschalten, Stick an den PC, <strong>Sicherungskopie dieser drei Dateien</strong> anlegen. Die <code>.vhd</code>-Dateien niemals löschen, verschieben oder umbenennen.</p></aside>
+<p><code>thea1200_system.uae</code> mit einem Texteditor öffnen und <strong>ans Ende</strong> anfügen:</p>
+<div class="code"><button type="button" class="copy" data-target="de-code-16" aria-label="Code kopieren">Kopieren</button><pre data-label="Code (ini)"><code id="de-code-16" class="language-ini">serial_port=/dev/ttyACM1
+serial_hardware_ctsrts=false
+serial_translate=false</code></pre></div>
+<p>Jede Einstellung in einer eigenen Zeile, ohne Leerzeichen um das <code>=</code>. Als UTF-8 speichern.</p>
+<h3 id="de--wichtig-ttyacm1-statt-ttyacm0">⭐ Wichtig: <code>ttyACM1</code> statt <code>ttyACM0</code></h3>
+<p>Die Projektdokumentation nennt <code>/dev/ttyACM0</code>. <strong>Bei Boards mit zwei USB-Funktionen</strong> (wie dem Waveshare ESP32-S3-DEV-KIT mit CH343 + CH334-Hub) meldet sich unter Linux zusätzlich der native USB-JTAG-Anschluss des ESP32 – ebenfalls als <code>ttyACM</code>. Dieser wird zuerst erkannt und belegt <code>ttyACM0</code>; der CH343, über den PPP läuft, wird dann <strong><code>ttyACM1</code></strong>.</p>
+<p>Symptom bei falschem Port: MiamiDX hängt bei „Configuring PPP level LCP“ und meldet danach „unable to configure the link level protocol“.</p>
+<p><strong>Faustregel:</strong> Zuerst <code>ttyACM1</code> probieren; funktioniert es nicht, <code>ttyACM0</code>.</p>
+<p>Stick in den <strong>ausgeschalteten</strong> THEA1200 stecken und einschalten.</p>
+<hr>
+<h2 id="de-6-software-für-die-workbench-besorgen">6. Software für die Workbench besorgen</h2>
+<p>Alles kostenlos im <a href="https://aminet.net">Aminet</a>. Die Dateien <strong>ungeöffnet</strong> (als <code>.lha</code>) ins Hauptverzeichnis des USB-Sticks kopieren:</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Tabelle 3"><table><thead><tr><th scope="col">Datei</th><th scope="col">Wozu</th><th scope="col">Download</th></tr></thead><tbody><tr><td><code>lha.run</code></td><td>Entpacker für den Amiga (LhA 2.15, selbstentpackend)</td><td><a href="https://aminet.net/util/arc/lha.run">https://aminet.net/util/arc/lha.run</a></td></tr><tr><td><code>mui38usr.lha</code></td><td>MUI 3.8 – Oberfläche, die MiamiDX braucht</td><td><a href="https://aminet.net/util/libs/mui38usr.lha">https://aminet.net/util/libs/mui38usr.lha</a></td></tr><tr><td><code>MiamiDx10cmain.lha</code></td><td>MiamiDX Hauptarchiv (<strong>ohne</strong> Bindestrich im Namen!)</td><td><a href="https://aminet.net/comm/tcp/MiamiDx10cmain.lha">https://aminet.net/comm/tcp/MiamiDx10cmain.lha</a></td></tr><tr><td><code>MiamiDx10c-MUI.lha</code></td><td>MUI-Oberfläche für MiamiDX</td><td><a href="https://aminet.net/comm/tcp/MiamiDx10c-MUI.lha">https://aminet.net/comm/tcp/MiamiDx10c-MUI.lha</a></td></tr></tbody></table></div>
+<p>Falls ein Aminet-Link nicht direkt lädt: Auf den Aminet-Paketseiten ist der Download die unscheinbare Zeile <strong>„Download: …lha“</strong> im Infokasten oben. Alternativ einen Spiegelserver verwenden, z. B. <code>https://ftp.fau.de/aminet/</code> + gleicher Pfad.</p>
+<aside class="note warn"><p>⚠️ <strong>Nicht unter Windows (z. B. mit 7-Zip) entpacken!</strong> Im Test liefen die Amiga-Installer mit unter Windows entpackten Dateien nicht durch (Fehler <code>COPYLIB: Kann Datei nicht öffnen</code>). Auf dem Amiga mit LhA entpackt, funktionierte alles.</p></aside>
+<aside class="note"><p>💡 Den Stick mit den <code>.vhd</code>-Dateien nur bei <strong>ausgeschaltetem</strong> THEA1200 einstecken oder abziehen – System und Work laufen davon.</p></aside>
+<hr>
+<h2 id="de-7-auf-dem-amiga-entpacken-und-installieren">7. Auf dem Amiga entpacken und installieren</h2>
+<p>THEA1200 in die Workbench starten, <strong>System → Shell</strong> öffnen. Das Laufwerk des Sticks findet man mit:</p>
+<div class="code"><button type="button" class="copy" data-target="de-code-17" aria-label="Code kopieren">Kopieren</button><pre data-label="Code"><code id="de-code-17">info</code></pre></div>
+<p>Im Folgenden steht <code>STICK:</code> für den Gerätenamen des Sticks aus der <code>info</code>-Liste (z. B. <code>DH2:</code>). Gerätenamen haben den Vorteil, dass keine Anführungszeichen nötig sind (Volume-Namen wie „USB Fixed“ enthalten Leerzeichen).</p>
+<h3 id="de-71-lha-installieren">7.1 LhA installieren</h3>
+<div class="code"><button type="button" class="copy" data-target="de-code-18" aria-label="Code kopieren">Kopieren</button><pre data-label="Code"><code id="de-code-18">cd RAM:
+copy STICK:lha.run RAM:
+protect lha.run +e
+lha.run
+copy lha_68020 C:lha
+protect C:lha +e</code></pre></div>
+<h3 id="de-72-mui-installieren">7.2 MUI installieren</h3>
+<div class="code"><button type="button" class="copy" data-target="de-code-19" aria-label="Code kopieren">Kopieren</button><pre data-label="Code"><code id="de-code-19">lha x STICK:mui38usr.lha RAM:MUI38/</code></pre></div>
+<p>Auf der Workbench <strong>Ram Disk → MUI38 → MUI → Install-MUI</strong> starten, „Geübter Benutzer“ wählen.</p>
+<aside class="note warn"><p>⚠️ Beim Zielort <strong><code>Work:</code></strong> auswählen (ggf. über „Laufwerke anz.“), <strong>nicht</strong> den USB-Stick.</p></aside>
+<p>Danach <strong>richtig neu starten</strong> (Strg + linke Amiga + rechte Amiga) – erst dann ist MUI aktiv. Kontrolle in der Shell:</p>
+<div class="code"><button type="button" class="copy" data-target="de-code-20" aria-label="Code kopieren">Kopieren</button><pre data-label="Code"><code id="de-code-20">version muimaster.library</code></pre></div>
+<h3 id="de-73-miamidx-installieren">7.3 MiamiDX installieren</h3>
+<p>Beide Archive <strong>in denselben Ordner</strong> entpacken (so vorgesehen):</p>
+<div class="code"><button type="button" class="copy" data-target="de-code-21" aria-label="Code kopieren">Kopieren</button><pre data-label="Code"><code id="de-code-21">lha x STICK:MiamiDx10cmain.lha RAM:Miami/
+lha x STICK:MiamiDx10c-MUI.lha RAM:Miami/</code></pre></div>
+<p><strong>Ram Disk → Miami → MiamiDx10_Install → Install</strong> starten:</p>
+<ul><li>Symbole: <strong>standard</strong></li><li>Oberfläche: <strong>MUI</strong></li><li>Zielort: <strong>Work:</strong> (nicht Ram Disk, nicht USB-Stick)</li></ul>
+<p>Danach neu starten. MiamiDX liegt anschließend in <code>Work:</code>.</p>
+<aside class="note"><p>Hinweis: Ohne Registrierung läuft MiamiDX als „Evaluation Version“.</p></aside>
+<hr>
+<h2 id="de-8-miamidx-einrichten">8. MiamiDX einrichten</h2>
+<p><code>Work:MiamiDx</code> starten. In MiamiDX hängen drei Dinge zusammen: ein <strong>Hardware</strong>-Profil, ein <strong>Dialer</strong>-Profil und das <strong>Interface</strong>, das beide verwendet. Die Namen der Profile sind frei wählbar.</p>
+<h3 id="de-81-hardware--new--serial">8.1 Hardware → New → Serial</h3>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Tabelle 4"><table><thead><tr><th scope="col">Feld</th><th scope="col">Wert</th></tr></thead><tbody><tr><td>Name</td><td>z. B. <code>ESP32</code></td></tr><tr><td>Type</td><td>serial device driver</td></tr><tr><td>Driver</td><td><code>serial.device</code> (MiamiDX ergänzt <code>DEVS:</code> selbst)</td></tr><tr><td>Unit</td><td><code>0</code></td></tr><tr><td>Speed</td><td><strong>115200</strong></td></tr><tr><td>Flow control</td><td><strong>Xon/Xoff</strong> (Pflicht laut Projekt)</td></tr><tr><td>MTU</td><td><code>1500</code></td></tr><tr><td>Use CD</td><td><strong>aus</strong> (der ESP32 liefert kein Carrier-Detect)</td></tr><tr><td>EOF mode</td><td>auto</td></tr><tr><td>Serial mode</td><td>8N1</td></tr></tbody></table></div>
+<aside class="note"><p>Achtung: Wenn das Feld <strong>Driver</strong> leer bleibt, meldet MiamiDX später „unable to open device '' unit 0“.</p></aside>
+<h3 id="de-82-dialer--new">8.2 Dialer → New</h3>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Tabelle 5"><table><thead><tr><th scope="col">Feld</th><th scope="col">Wert</th></tr></thead><tbody><tr><td>Name</td><td>z. B. <code>Nullmodem</code></td></tr><tr><td>Dial script</td><td><strong>komplett leeren</strong> (erste Zeile anklicken → Del, bis leer)</td></tr><tr><td>Phone numbers</td><td>leer</td></tr><tr><td>Login ID / Password</td><td>leer</td></tr></tbody></table></div>
+<h3 id="de-83-interfaces--new">8.3 Interfaces → New</h3>
+<ul><li>Interface type: <strong>PPP dial-out</strong>, Interface: <strong>Internet</strong></li><li>Hardware: das eben angelegte Profil</li><li>Dialer: das eben angelegte Profil</li><li><strong>IP type: dynamic</strong></li><li><strong>Gateway type: dynamic</strong></li></ul>
+<h3 id="de-84-dns-server-eintragen">8.4 DNS-Server eintragen</h3>
+<p><strong>Database</strong> → Umschalter oben auf <strong>DNS servers</strong> stellen → <strong>Add</strong> → <code>1.1.1.1</code>, nochmals <strong>Add</strong> → <code>1.0.0.1</code>.</p>
+<h3 id="de-85-speichern">8.5 Speichern!</h3>
+<aside class="note warn"><p>⚠️ MiamiDX speichert <strong>nicht automatisch</strong>. Rechte Maustaste → Menü <strong>Project → Save</strong>. Ohne Speichern sind alle Einstellungen nach dem nächsten Neustart weg.</p></aside>
+<hr>
+<h2 id="de-9-verbindung-testen">9. Verbindung testen</h2>
+<p>In MiamiDX <strong>Interfaces → Online</strong> klicken. Öffnet sich das Wähl-Fenster („Miami dial window“), dort <strong>Online (F2)</strong> drücken – das überspringt das Wählen.</p>
+<p>Der Status in der Interface-Liste sollte auf <strong>online</strong> wechseln.</p>
+<p>In der Shell testen (Abbruch mit <strong>Strg+C</strong>):</p>
+<div class="code"><button type="button" class="copy" data-target="de-code-22" aria-label="Code kopieren">Kopieren</button><pre data-label="Code"><code id="de-code-22">Work:MiamiPing 10.77.0.1     ; ESP32 erreichbar?
+Work:MiamiPing 1.1.1.1       ; Internet erreichbar?
+Work:MiamiPing aminet.net    ; Namensauflösung (DNS) ok?</code></pre></div>
+<p>Im Test: 0 % Paketverlust, Antwortzeiten um 50 ms.</p>
+<hr>
+<h2 id="de-10-fehlersuche">10. Fehlersuche</h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Tabelle 6"><table><thead><tr><th scope="col">Problem</th><th scope="col">Ursache / Lösung</th></tr></thead><tbody><tr><td>PowerShell: <code>install.sh</code>, <code>make</code> oder <code>~</code> funktionieren nicht</td><td>Befehle gehören ins <strong>Ubuntu-Fenster</strong>, nicht in die PowerShell.</td></tr><tr><td><code>wsl --install</code> meldet fehlende Virtualisierung</td><td><code>wsl.exe --install --no-distribution</code>, Neustart; ggf. SVM/VT-x im BIOS aktivieren.</td></tr><tr><td>ESP-IDF-Installer meckert über Python</td><td>Ubuntu-Version zu neu → Ubuntu <strong>24.04</strong> verwenden (<code>wsl -d Ubuntu-24.04</code>).</td></tr><tr><td><code>usbipd</code> nicht gefunden</td><td><code>winget install --exact dorssel.usbipd-win</code>, danach PowerShell neu öffnen.</td></tr><tr><td><code>usbipd attach</code>: „no WSL 2 distribution running“</td><td>Vorher ein Ubuntu-Fenster öffnen und offen lassen.</td></tr><tr><td>Kein <code>/dev/ttyACM*</code> in Ubuntu</td><td><code>usbipd attach</code> wiederholen; Datenkabel prüfen.</td></tr><tr><td><code>Provisioned SSID</code> enthält fremden Text</td><td>Erklärtext aus der CSV gelöscht statt nur Werte eingetragen – Datei korrigieren, erneut <code>make provision</code>.</td></tr><tr><td>Amiga-Installer: <code>COPYLIB: Kann Datei nicht öffnen</code></td><td>Archiv auf dem Amiga mit LhA entpacken statt unter Windows; Ziel <code>Work:</code> statt USB-Stick.</td></tr><tr><td>MiamiDX-Installer: „You need to install MUI 3.8 …“</td><td>MUI nicht (vollständig) installiert oder kein Neustart danach. Prüfen mit <code>version muimaster.library</code>.</td></tr><tr><td>MiamiDX: „No dialer definition exists yet“</td><td>Erst unter <strong>Dialer</strong> ein Profil anlegen, dann das Interface.</td></tr><tr><td>MiamiDX: „unable to open device '' unit 0“</td><td>Im Hardware-Profil fehlt <code>serial.device</code> im Feld Driver.</td></tr><tr><td>MiamiDX hängt bei „Configuring PPP level LCP“ → „unable to configure the link level protocol“</td><td>Daten kommen nicht beim ESP32 an. <code>serial_port</code> in der <code>.uae</code> prüfen – <strong><code>ttyACM1</code> / <code>ttyACM0</code> tauschen</strong> (siehe Schritt 5). Läuft noch ein anderes Programm, das die serielle Schnittstelle belegt (z. B. ein Terminalprogramm)? Dann neu starten.</td></tr><tr><td>MiamiDX-Einstellungen nach Neustart weg</td><td>Nicht gespeichert → <strong>Project → Save</strong>.</td></tr><tr><td>Bildschirm nach Start eines Programms schwarz</td><td><strong>Linke Amiga + N</strong> holt die Workbench nach vorne; <strong>Linke Amiga + M</strong> blättert durch die Bildschirme.</td></tr></tbody></table></div>
+<hr>
+<h2 id="de-11-tipps-zur-bedienung">11. Tipps zur Bedienung</h2>
+<ul><li><strong>Tastatur:</strong> Die Workbench nutzt anfangs ggf. das US-Layout. Dann gilt: <code>:</code> = Umschalt + Ö, <code>&quot;</code> = Umschalt + Ä, <code>/</code> = Taste rechts neben dem Punkt, <code>-</code> = ß-Taste, <strong>Y und Z vertauscht</strong>. Umstellen über <strong>Prefs → Input</strong>.</li><li><strong>Neustart:</strong> Strg + linke Amiga + rechte Amiga. Vorher Programme schließen und ein paar Sekunden warten.</li><li><strong>Ram Disk</strong> wird bei jedem Neustart geleert – nichts Dauerhaftes dort installieren.</li><li><strong>Workbench zeigt nur Dateien mit Symbol (.info).</strong> Alles anzeigen: Fenster → Anzeigen → Alle Dateien.</li><li><strong>Browser:</strong> Klassische Amiga-Browser (z. B. AWeb, IBrowse) kommen mit modernen, HTTPS- und JavaScript-lastigen Webseiten kaum zurecht. Gut nutzbar sind einfache Seiten, Aminet, FTP, IRC und Mailboxen.</li></ul>
+<hr>
+<h2 id="de-danksagung">Danksagung</h2>
+<p>Die eigentliche Arbeit – Firmware und Konzept – stammt von <strong>DIYTechnologist</strong>: <a href="https://github.com/DIYTechnologist/thea1200_esp_wifi">github.com/DIYTechnologist/thea1200_esp_wifi</a>. Diese Anleitung dokumentiert lediglich einen konkreten, erfolgreich getesteten Aufbau.</p>
+<p>Software: MiamiDX (Holger Kruse / Nordic Global), MUI (Stefan Stuntz), LhA (Stefan Boberg u. a.), ESP-IDF (Espressif), usbipd-win (dorssel). Alle Rechte bei den jeweiligen Autoren.</p>
+<h2 id="de-lizenz">Lizenz</h2>
+<p>Diese Anleitung steht unter der <a href="https://github.com/schelter87/THEA1200-WIFI-Guide/blob/main/LICENSE">MIT-Lizenz</a>.</p>
+</article>
+<article id="lang-en" lang="en">
+<h1 id="en-thea1200-wi-fi-internet-guide">THEA1200 Wi-Fi Internet Guide</h1>
+<p>This guide explains how to get the <strong>THEA1200</strong> by Retro Games Ltd. onto the internet using an <strong>ESP32-S3</strong> as a USB Wi-Fi adapter – including every pitfall that came up during the first build.</p>
+<p>It is based on the open-source project <strong><a href="https://github.com/DIYTechnologist/thea1200_esp_wifi">DIYTechnologist/thea1200_esp_wifi</a></strong>. This guide adds a detailed walkthrough for Windows users, the Workbench setup, and an important difference for certain boards (see <a href="#en-5-thea1200-enable-the-serial-port">step 5</a>).</p>
+<aside class="note warn"><p>⚠️ <strong>Unofficial, use at your own risk.</strong> Neither Retro Games Ltd. nor the author of the ESP32 project supports this guide. Always make backups before changing anything.</p></aside>
+<hr>
+<h2 id="en-contents">Contents</h2>
+<ol><li><a href="#en-1-how-it-works">How it works</a></li><li><a href="#en-2-required-hardware">Required hardware</a></li><li><a href="#en-3-build-and-flash-the-firmware-windows--wsl">Build and flash the firmware (Windows + WSL)</a></li><li><a href="#en-4-write-the-wi-fi-credentials-to-the-esp32">Write the Wi-Fi credentials to the ESP32</a></li><li><a href="#en-5-thea1200-enable-the-serial-port">THEA1200: enable the serial port</a></li><li><a href="#en-6-get-the-software-for-the-workbench">Get the software for the Workbench</a></li><li><a href="#en-7-unpack-and-install-on-the-amiga">Unpack and install on the Amiga</a></li><li><a href="#en-8-set-up-miamidx">Set up MiamiDX</a></li><li><a href="#en-9-test-the-connection">Test the connection</a></li><li><a href="#en-10-troubleshooting">Troubleshooting</a></li><li><a href="#en-11-usage-tips">Usage tips</a></li></ol>
+<hr>
+<h2 id="en-1-how-it-works">1. How it works</h2>
+<p>The THEA1200 has neither Wi-Fi nor Ethernet. Internally it runs Linux with a customised version of the Amiga emulator Amiberry.</p>
+<p>The trick: an ESP32-S3 is connected via USB and appears to Linux as a serial port. Amiberry routes the Amiga's emulated serial port (<code>serial.device</code>) to it. The ESP32 runs a PPP server that forwards the data to the internet over Wi-Fi. On the Amiga, the TCP/IP stack <strong>MiamiDX</strong> establishes the PPP connection.</p>
+<div class="code"><button type="button" class="copy" data-target="en-code-1" aria-label="Copy code">Copy</button><pre data-label="Code"><code id="en-code-1">Amiga (MiamiDX) → serial.device → Amiberry → USB → ESP32-S3 (PPP server) → Wi-Fi → Internet</code></pre></div>
+<p>The ESP32 assigns the addresses automatically via PPP: Amiga <code>10.77.0.2</code>, ESP32 (gateway) <code>10.77.0.1</code>.</p>
+<hr>
+<h2 id="en-2-required-hardware">2. Required hardware</h2>
+<h3 id="en-esp32-s3-board--check-the-usb-chip">ESP32-S3 board – check the USB chip!</h3>
+<p>The THEA1200's Linux kernel only recognises certain USB-serial chips.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Table 1"><table><thead><tr><th scope="col">USB chip on the board</th><th scope="col">Works with the THEA1200?</th></tr></thead><tbody><tr><td><strong>CH343</strong> (CDC-ACM)</td><td>✅ yes – recommended</td></tr><tr><td>FTDI (FT232 / FT231X)</td><td>✅ yes, according to the project</td></tr><tr><td>CP2102 / CP2104</td><td>❌ no</td></tr><tr><td>CH340</td><td>❌ no</td></tr><tr><td>native USB port only, no bridge chip</td><td>❌ not currently (not yet implemented in the project)</td></tr></tbody></table></div>
+<p><strong>Tested and working:</strong> Waveshare <strong>ESP32-S3-DEV-KIT-N16R8</strong> (WROOM-1 module, CH343 + CH334 on board). The <strong>N8R8</strong> variant is identical apart from the smaller flash and should work the same.</p>
+<p>Not suitable or not recommended:</p>
+<ul><li><strong>ESP32-S3-Nano</strong> and similar mini boards: only have the native USB port, no CH343.</li><li>Variants with a <strong>WROOM-2 module</strong> (e.g. "N32R16V", 32 MB flash): use octal-SPI flash and would need an adjusted build configuration.</li></ul>
+<p>With cheap "DevKitC-1" clones, make sure the listing says <strong>CH343</strong> – identical-looking boards also exist with CP2102 or CH340.</p>
+<p>Whether the board comes with or without soldered pin headers doesn't matter; the pins are not used.</p>
+<h3 id="en-also-needed">Also needed</h3>
+<ul><li>A <strong>USB cable with data lines</strong> (not a charge-only cable) matching the board (usually USB-C to USB-A).</li><li><strong>2.4 GHz Wi-Fi</strong> – the ESP32 can't do 5 GHz.</li><li>A <strong>USB stick</strong> for transferring files to the THEA1200.</li><li>A PC to build the firmware (described here: Windows 10/11).</li></ul>
+<hr>
+<h2 id="en-3-build-and-flash-the-firmware-windows--wsl">3. Build and flash the firmware (Windows + WSL)</h2>
+<p>At the time of writing, the project provides <strong>no prebuilt firmware</strong>; it has to be built with ESP-IDF. The build commands are meant for Linux. On Windows the easiest way is <strong>WSL</strong> (Linux inside Windows).</p>
+<h3 id="en-31-enable-virtualisation">3.1 Enable virtualisation</h3>
+<p>WSL2 needs the CPU's hardware virtualisation.</p>
+<ul><li>Check: Task Manager → <strong>Performance → CPU</strong> → "Virtualization: <strong>Enabled</strong>"?</li><li>If disabled: turn it on in the BIOS/UEFI. On AMD the option is usually called <strong>SVM Mode</strong>, on Intel <strong>Intel Virtualization Technology / VT-x</strong>.</li></ul>
+<h3 id="en-32-install-wsl-with-ubuntu-2404">3.2 Install WSL with Ubuntu 24.04</h3>
+<aside class="note warn"><p>⚠️ <strong>Important: use Ubuntu 24.04, not newer.</strong> According to the project, the ESP-IDF installer needs <strong>Python 3.9 to 3.13</strong>. Newer Ubuntu releases ship a Python that is too new.</p></aside>
+<p>In a PowerShell window <strong>run as administrator</strong>:</p>
+<div class="code"><button type="button" class="copy" data-target="en-code-2" aria-label="Copy code">Copy</button><pre data-label="Code (powershell)"><code id="en-code-2" class="language-powershell">wsl --install -d Ubuntu-24.04</code></pre></div>
+<p>If you get an error about the "Virtual Machine Platform":</p>
+<div class="code"><button type="button" class="copy" data-target="en-code-3" aria-label="Copy code">Copy</button><pre data-label="Code (powershell)"><code id="en-code-3" class="language-powershell">wsl.exe --install --no-distribution</code></pre></div>
+<p>… then restart the PC and repeat the first command. On first start, Ubuntu asks for a Linux username and password.</p>
+<p>Make sure you actually open <strong>this</strong> Ubuntu version later on:</p>
+<div class="code"><button type="button" class="copy" data-target="en-code-4" aria-label="Copy code">Copy</button><pre data-label="Code (powershell)"><code id="en-code-4" class="language-powershell">wsl -l -v                 # lists all installed Linux distributions
+wsl -d Ubuntu-24.04       # starts Ubuntu 24.04 specifically</code></pre></div>
+<p>In the Ubuntu window, check: <code>python3 --version</code> should show <strong>3.12.x</strong>.</p>
+<aside class="note"><p>💡 The commands in sections 3.3 to 4 belong in the <strong>Ubuntu window</strong> (prompt <code>user@host:~$</code>), not in PowerShell (<code>PS C:\...&gt;</code>). In PowerShell, <code>~</code>, <code>make</code> and <code>.sh</code> scripts don't work as expected.</p></aside>
+<h3 id="en-33-install-tools-esp-idf-and-the-project-in-the-ubuntu-window">3.3 Install tools, ESP-IDF and the project (in the Ubuntu window)</h3>
+<div class="code"><button type="button" class="copy" data-target="en-code-5" aria-label="Copy code">Copy</button><pre data-label="Code (bash)"><code id="en-code-5" class="language-bash">cd ~
+sudo apt update
+sudo apt install -y git wget flex bison gperf python3 python3-pip python3-venv cmake ninja-build ccache libffi-dev libssl-dev dfu-util libusb-1.0-0 make
+sudo usermod -aG dialout $USER
+
+mkdir -p ~/esp
+git clone -b v6.0.1 --recursive https://github.com/espressif/esp-idf.git ~/esp/esp-idf
+cd ~/esp/esp-idf &amp;&amp; ./install.sh esp32s3
+
+git clone https://github.com/DIYTechnologist/thea1200_esp_wifi.git ~/thea1200_esp_wifi</code></pre></div>
+<p><code>install.sh</code> should end with "All done!".</p>
+<p>Then restart WSL once so the <code>dialout</code> permission takes effect – in PowerShell:</p>
+<div class="code"><button type="button" class="copy" data-target="en-code-6" aria-label="Copy code">Copy</button><pre data-label="Code (powershell)"><code id="en-code-6" class="language-powershell">wsl --shutdown</code></pre></div>
+<h3 id="en-34-pass-the-esp32-through-to-wsl-usbipd">3.4 Pass the ESP32 through to WSL (usbipd)</h3>
+<p>WSL doesn't see USB devices on its own. That's what <strong>usbipd-win</strong> is for:</p>
+<div class="code"><button type="button" class="copy" data-target="en-code-7" aria-label="Copy code">Copy</button><pre data-label="Code (powershell)"><code id="en-code-7" class="language-powershell">winget install --exact dorssel.usbipd-win</code></pre></div>
+<p>Then close and reopen PowerShell (as administrator) and plug in the ESP32:</p>
+<div class="code"><button type="button" class="copy" data-target="en-code-8" aria-label="Copy code">Copy</button><pre data-label="Code (powershell)"><code id="en-code-8" class="language-powershell">usbipd list</code></pre></div>
+<p>Boards like the Waveshare DEV-KIT show up <strong>twice</strong>:</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Table 2"><table><thead><tr><th scope="col">Entry (example)</th><th scope="col">What it is</th></tr></thead><tbody><tr><td><code>303a:1001</code> "USB JTAG/serial debug unit"</td><td>the ESP32's native USB port – do <strong>not</strong> use</td></tr><tr><td><code>1a86:55d3</code> "USB-Enhanced-SERIAL CH343"</td><td>the CH343 – use <strong>this one</strong></td></tr></tbody></table></div>
+<p>With the BUSID of the <strong>CH343</strong> (far left in the list, e.g. <code>1-2</code>):</p>
+<div class="code"><button type="button" class="copy" data-target="en-code-9" aria-label="Copy code">Copy</button><pre data-label="Code (powershell)"><code id="en-code-9" class="language-powershell">usbipd bind --busid &lt;BUSID&gt;
+usbipd attach --wsl --busid &lt;BUSID&gt;</code></pre></div>
+<p>An Ubuntu window must be open while you do this. <code>bind</code> is only needed once; <code>attach</code> has to be repeated after every Windows/WSL restart and every time you unplug the board.</p>
+<p>Check in the Ubuntu window:</p>
+<div class="code"><button type="button" class="copy" data-target="en-code-10" aria-label="Copy code">Copy</button><pre data-label="Code (bash)"><code id="en-code-10" class="language-bash">ls /dev/ttyACM*</code></pre></div>
+<h3 id="en-35-build-and-flash-in-the-ubuntu-window">3.5 Build and flash (in the Ubuntu window)</h3>
+<div class="code"><button type="button" class="copy" data-target="en-code-11" aria-label="Copy code">Copy</button><pre data-label="Code (bash)"><code id="en-code-11" class="language-bash">. ~/esp/esp-idf/export.sh
+cd ~/thea1200_esp_wifi
+make set-target
+make build
+make flash PORT=/dev/ttyACM0</code></pre></div>
+<p>Success looks like several "Hash of data verified" lines and "Hard resetting via RTS pin… Done" at the end. The many <code>NOTE:</code> messages during the build are informational only.</p>
+<aside class="note"><p>💡 In WSL the CH343 is usually <code>/dev/ttyACM0</code>, because only that one port is passed through to Ubuntu. <code>ttyACM1</code> only matters on the THEA1200 (see <a href="#en-5-thea1200-enable-the-serial-port">step 5</a>).</p></aside>
+<hr>
+<h2 id="en-4-write-the-wi-fi-credentials-to-the-esp32">4. Write the Wi-Fi credentials to the ESP32</h2>
+<div class="code"><button type="button" class="copy" data-target="en-code-12" aria-label="Copy code">Copy</button><pre data-label="Code (bash)"><code id="en-code-12" class="language-bash">cd ~/thea1200_esp_wifi
+cp wifi_credentials.csv.example wifi_credentials.csv
+cat wifi_credentials.csv      # look at the layout
+nano wifi_credentials.csv     # edit</code></pre></div>
+<aside class="note warn"><p>⚠️ <strong>Pitfall:</strong> the example file contains explanation lines starting with <code>#</code>. Don't just delete the hash in front of an <strong>explanation line</strong> – its text will end up in the Wi-Fi name. The data line must <strong>start directly with the Wi-Fi name</strong>, in the format the example line shows.</p></aside>
+<p>In nano: save with <strong>Ctrl+O</strong>, Enter, exit with <strong>Ctrl+X</strong>.</p>
+<div class="code"><button type="button" class="copy" data-target="en-code-13" aria-label="Copy code">Copy</button><pre data-label="Code (bash)"><code id="en-code-13" class="language-bash">make provision PORT=/dev/ttyACM0</code></pre></div>
+<p>Check: the last line must read exactly <code>Provisioned SSID &#x27;&lt;your Wi-Fi name&gt;&#x27;</code> – with no extra text.</p>
+<p>Optional test whether the PPP server responds:</p>
+<div class="code"><button type="button" class="copy" data-target="en-code-14" aria-label="Copy code">Copy</button><pre data-label="Code (bash)"><code id="en-code-14" class="language-bash">make probe PORT=/dev/ttyACM0</code></pre></div>
+<p>Expected: <code>PASS: ESP32 PPP server responded with PPP/LCP frames.</code></p>
+<p>That's all for the PC. Plug the ESP32 into a USB port on the THEA1200.</p>
+<hr>
+<h2 id="en-5-thea1200-enable-the-serial-port">5. THEA1200: enable the serial port</h2>
+<p>The THEA1200's system manager has no setting for the serial port. The routing is configured in the Amiberry configuration file instead.</p>
+<p>In the tested setup, the Workbench hard drives and the configuration were on the USB stick:</p>
+<div class="code"><button type="button" class="copy" data-target="en-code-15" aria-label="Copy code">Copy</button><pre data-label="Code"><code id="en-code-15">thea1200_system.uae   ← Amiberry configuration
+thea1200_system.vhd   ← &quot;System&quot; drive
+thea1200_work.vhd     ← &quot;Work&quot; drive</code></pre></div>
+<aside class="note warn"><p>⚠️ <strong>First:</strong> switch off the THEA1200, connect the stick to the PC and <strong>back up these three files</strong>. Never delete, move or rename the <code>.vhd</code> files.</p></aside>
+<p>Open <code>thea1200_system.uae</code> in a text editor and <strong>append at the end</strong>:</p>
+<div class="code"><button type="button" class="copy" data-target="en-code-16" aria-label="Copy code">Copy</button><pre data-label="Code (ini)"><code id="en-code-16" class="language-ini">serial_port=/dev/ttyACM1
+serial_hardware_ctsrts=false
+serial_translate=false</code></pre></div>
+<p>One setting per line, no spaces around the <code>=</code>. Save as UTF-8.</p>
+<h3 id="en--important-ttyacm1-instead-of-ttyacm0">⭐ Important: <code>ttyACM1</code> instead of <code>ttyACM0</code></h3>
+<p>The project documentation says <code>/dev/ttyACM0</code>. <strong>On boards with two USB functions</strong> (like the Waveshare ESP32-S3-DEV-KIT with CH343 + CH334 hub), the ESP32's native USB-JTAG port also shows up in Linux – also as <code>ttyACM</code>. It is detected first and takes <code>ttyACM0</code>; the CH343, which carries the PPP traffic, then becomes <strong><code>ttyACM1</code></strong>.</p>
+<p>Symptom of the wrong port: MiamiDX hangs at "Configuring PPP level LCP" and then reports "unable to configure the link level protocol".</p>
+<p><strong>Rule of thumb:</strong> try <code>ttyACM1</code> first; if it doesn't work, try <code>ttyACM0</code>.</p>
+<p>Plug the stick into the <strong>switched-off</strong> THEA1200 and turn it on.</p>
+<hr>
+<h2 id="en-6-get-the-software-for-the-workbench">6. Get the software for the Workbench</h2>
+<p>All free on <a href="https://aminet.net">Aminet</a>. Copy the files <strong>unopened</strong> (as <code>.lha</code>) to the root of the USB stick:</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Table 3"><table><thead><tr><th scope="col">File</th><th scope="col">Purpose</th><th scope="col">Download</th></tr></thead><tbody><tr><td><code>lha.run</code></td><td>Archiver for the Amiga (LhA 2.15, self-extracting)</td><td><a href="https://aminet.net/util/arc/lha.run">https://aminet.net/util/arc/lha.run</a></td></tr><tr><td><code>mui38usr.lha</code></td><td>MUI 3.8 – the GUI system MiamiDX needs</td><td><a href="https://aminet.net/util/libs/mui38usr.lha">https://aminet.net/util/libs/mui38usr.lha</a></td></tr><tr><td><code>MiamiDx10cmain.lha</code></td><td>MiamiDX main archive (<strong>no</strong> hyphen in the name!)</td><td><a href="https://aminet.net/comm/tcp/MiamiDx10cmain.lha">https://aminet.net/comm/tcp/MiamiDx10cmain.lha</a></td></tr><tr><td><code>MiamiDx10c-MUI.lha</code></td><td>MUI interface for MiamiDX</td><td><a href="https://aminet.net/comm/tcp/MiamiDx10c-MUI.lha">https://aminet.net/comm/tcp/MiamiDx10c-MUI.lha</a></td></tr></tbody></table></div>
+<p>If an Aminet link doesn't download directly: on Aminet package pages, the download is the inconspicuous <strong>"Download: …lha"</strong> line in the info box at the top. Alternatively use a mirror, e.g. <code>https://ftp.fau.de/aminet/</code> + the same path.</p>
+<aside class="note warn"><p>⚠️ <strong>Don't unpack on Windows (e.g. with 7-Zip)!</strong> In testing, the Amiga installers failed with files unpacked on Windows (error <code>COPYLIB: can&#x27;t open file</code>). Unpacked on the Amiga with LhA, everything worked.</p></aside>
+<aside class="note"><p>💡 Only plug in or remove the stick holding the <code>.vhd</code> files while the THEA1200 is <strong>switched off</strong> – System and Work run from it.</p></aside>
+<hr>
+<h2 id="en-7-unpack-and-install-on-the-amiga">7. Unpack and install on the Amiga</h2>
+<p>Boot the THEA1200 into the Workbench and open <strong>System → Shell</strong>. Find the stick's drive with:</p>
+<div class="code"><button type="button" class="copy" data-target="en-code-17" aria-label="Copy code">Copy</button><pre data-label="Code"><code id="en-code-17">info</code></pre></div>
+<p>Below, <code>STICK:</code> stands for the stick's device name from the <code>info</code> list (e.g. <code>DH2:</code>). Device names have the advantage that no quotes are needed (volume names such as "USB Fixed" contain spaces).</p>
+<h3 id="en-71-install-lha">7.1 Install LhA</h3>
+<div class="code"><button type="button" class="copy" data-target="en-code-18" aria-label="Copy code">Copy</button><pre data-label="Code"><code id="en-code-18">cd RAM:
+copy STICK:lha.run RAM:
+protect lha.run +e
+lha.run
+copy lha_68020 C:lha
+protect C:lha +e</code></pre></div>
+<h3 id="en-72-install-mui">7.2 Install MUI</h3>
+<div class="code"><button type="button" class="copy" data-target="en-code-19" aria-label="Copy code">Copy</button><pre data-label="Code"><code id="en-code-19">lha x STICK:mui38usr.lha RAM:MUI38/</code></pre></div>
+<p>On the Workbench, run <strong>Ram Disk → MUI38 → MUI → Install-MUI</strong> and choose the intermediate user level.</p>
+<aside class="note warn"><p>⚠️ As the destination choose <strong><code>Work:</code></strong> (use "Show drives" if needed), <strong>not</strong> the USB stick.</p></aside>
+<p>Then <strong>do a proper reboot</strong> (Ctrl + left Amiga + right Amiga) – only then is MUI active. Check in the Shell:</p>
+<div class="code"><button type="button" class="copy" data-target="en-code-20" aria-label="Copy code">Copy</button><pre data-label="Code"><code id="en-code-20">version muimaster.library</code></pre></div>
+<h3 id="en-73-install-miamidx">7.3 Install MiamiDX</h3>
+<p>Unpack both archives <strong>into the same folder</strong> (this is intended):</p>
+<div class="code"><button type="button" class="copy" data-target="en-code-21" aria-label="Copy code">Copy</button><pre data-label="Code"><code id="en-code-21">lha x STICK:MiamiDx10cmain.lha RAM:Miami/
+lha x STICK:MiamiDx10c-MUI.lha RAM:Miami/</code></pre></div>
+<p>Run <strong>Ram Disk → Miami → MiamiDx10_Install → Install</strong>:</p>
+<ul><li>Icons: <strong>standard</strong></li><li>Interface: <strong>MUI</strong></li><li>Destination: <strong>Work:</strong> (not Ram Disk, not the USB stick)</li></ul>
+<p>Reboot afterwards. MiamiDX will then be in <code>Work:</code>.</p>
+<aside class="note"><p>Note: without registration, MiamiDX runs as an "Evaluation Version".</p></aside>
+<hr>
+<h2 id="en-8-set-up-miamidx">8. Set up MiamiDX</h2>
+<p>Start <code>Work:MiamiDx</code>. In MiamiDX three things belong together: a <strong>Hardware</strong> profile, a <strong>Dialer</strong> profile and the <strong>Interface</strong> that uses both. Profile names are up to you.</p>
+<h3 id="en-81-hardware--new--serial">8.1 Hardware → New → Serial</h3>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Table 4"><table><thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead><tbody><tr><td>Name</td><td>e.g. <code>ESP32</code></td></tr><tr><td>Type</td><td>serial device driver</td></tr><tr><td>Driver</td><td><code>serial.device</code> (MiamiDX adds <code>DEVS:</code> itself)</td></tr><tr><td>Unit</td><td><code>0</code></td></tr><tr><td>Speed</td><td><strong>115200</strong></td></tr><tr><td>Flow control</td><td><strong>Xon/Xoff</strong> (required according to the project)</td></tr><tr><td>MTU</td><td><code>1500</code></td></tr><tr><td>Use CD</td><td><strong>off</strong> (the ESP32 provides no carrier detect)</td></tr><tr><td>EOF mode</td><td>auto</td></tr><tr><td>Serial mode</td><td>8N1</td></tr></tbody></table></div>
+<aside class="note"><p>Watch out: if the <strong>Driver</strong> field stays empty, MiamiDX later reports "unable to open device '' unit 0".</p></aside>
+<h3 id="en-82-dialer--new">8.2 Dialer → New</h3>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Table 5"><table><thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead><tbody><tr><td>Name</td><td>e.g. <code>Nullmodem</code></td></tr><tr><td>Dial script</td><td><strong>clear completely</strong> (click the first line → Del, until empty)</td></tr><tr><td>Phone numbers</td><td>empty</td></tr><tr><td>Login ID / Password</td><td>empty</td></tr></tbody></table></div>
+<h3 id="en-83-interfaces--new">8.3 Interfaces → New</h3>
+<ul><li>Interface type: <strong>PPP dial-out</strong>, Interface: <strong>Internet</strong></li><li>Hardware: the profile you just created</li><li>Dialer: the profile you just created</li><li><strong>IP type: dynamic</strong></li><li><strong>Gateway type: dynamic</strong></li></ul>
+<h3 id="en-84-add-dns-servers">8.4 Add DNS servers</h3>
+<p><strong>Database</strong> → set the selector at the top to <strong>DNS servers</strong> → <strong>Add</strong> → <code>1.1.1.1</code>, <strong>Add</strong> again → <code>1.0.0.1</code>.</p>
+<h3 id="en-85-save">8.5 Save!</h3>
+<aside class="note warn"><p>⚠️ MiamiDX does <strong>not</strong> save automatically. Right mouse button → menu <strong>Project → Save</strong>. Without saving, all settings are gone after the next reboot.</p></aside>
+<hr>
+<h2 id="en-9-test-the-connection">9. Test the connection</h2>
+<p>In MiamiDX click <strong>Interfaces → Online</strong>. If the dial window ("Miami dial window") opens, press <strong>Online (F2)</strong> there – this skips dialling.</p>
+<p>The status in the interface list should change to <strong>online</strong>.</p>
+<p>Test in the Shell (stop with <strong>Ctrl+C</strong>):</p>
+<div class="code"><button type="button" class="copy" data-target="en-code-22" aria-label="Copy code">Copy</button><pre data-label="Code"><code id="en-code-22">Work:MiamiPing 10.77.0.1     ; ESP32 reachable?
+Work:MiamiPing 1.1.1.1       ; internet reachable?
+Work:MiamiPing aminet.net    ; name resolution (DNS) ok?</code></pre></div>
+<p>In testing: 0 % packet loss, round-trip times around 50 ms.</p>
+<hr>
+<h2 id="en-10-troubleshooting">10. Troubleshooting</h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Table 6"><table><thead><tr><th scope="col">Problem</th><th scope="col">Cause / solution</th></tr></thead><tbody><tr><td>PowerShell: <code>install.sh</code>, <code>make</code> or <code>~</code> don't work</td><td>These commands belong in the <strong>Ubuntu window</strong>, not in PowerShell.</td></tr><tr><td><code>wsl --install</code> reports missing virtualisation</td><td><code>wsl.exe --install --no-distribution</code>, reboot; enable SVM/VT-x in the BIOS if needed.</td></tr><tr><td>ESP-IDF installer complains about Python</td><td>Ubuntu version too new → use Ubuntu <strong>24.04</strong> (<code>wsl -d Ubuntu-24.04</code>).</td></tr><tr><td><code>usbipd</code> not found</td><td><code>winget install --exact dorssel.usbipd-win</code>, then reopen PowerShell.</td></tr><tr><td><code>usbipd attach</code>: "no WSL 2 distribution running"</td><td>Open an Ubuntu window first and keep it open.</td></tr><tr><td>No <code>/dev/ttyACM*</code> in Ubuntu</td><td>Repeat <code>usbipd attach</code>; check the data cable.</td></tr><tr><td><code>Provisioned SSID</code> contains extra text</td><td>Explanation text from the CSV was kept instead of just entering values – fix the file, run <code>make provision</code> again.</td></tr><tr><td>Amiga installer: <code>COPYLIB: can&#x27;t open file</code></td><td>Unpack the archive on the Amiga with LhA instead of on Windows; destination <code>Work:</code> instead of the USB stick.</td></tr><tr><td>MiamiDX installer: "You need to install MUI 3.8 …"</td><td>MUI not (fully) installed or no reboot afterwards. Check with <code>version muimaster.library</code>.</td></tr><tr><td>MiamiDX: "No dialer definition exists yet"</td><td>Create a profile under <strong>Dialer</strong> first, then the interface.</td></tr><tr><td>MiamiDX: "unable to open device '' unit 0"</td><td><code>serial.device</code> is missing in the Driver field of the hardware profile.</td></tr><tr><td>MiamiDX hangs at "Configuring PPP level LCP" → "unable to configure the link level protocol"</td><td>Data isn't reaching the ESP32. Check <code>serial_port</code> in the <code>.uae</code> – <strong>swap <code>ttyACM1</code> / <code>ttyACM0</code></strong> (see step 5). Is another program holding the serial port (e.g. a terminal program)? Then reboot.</td></tr><tr><td>MiamiDX settings gone after reboot</td><td>Not saved → <strong>Project → Save</strong>.</td></tr><tr><td>Screen goes black after starting a program</td><td><strong>Left Amiga + N</strong> brings the Workbench to the front; <strong>Left Amiga + M</strong> cycles through screens.</td></tr></tbody></table></div>
+<hr>
+<h2 id="en-11-usage-tips">11. Usage tips</h2>
+<ul><li><strong>Keyboard:</strong> the Workbench may start with a US layout. On a German keyboard this means: <code>:</code> = Shift + Ö, <code>&quot;</code> = Shift + Ä, <code>/</code> = key to the right of the full stop, <code>-</code> = ß key, <strong>Y and Z swapped</strong>. Change it via <strong>Prefs → Input</strong>.</li><li><strong>Reboot:</strong> Ctrl + left Amiga + right Amiga. Close programs first and wait a few seconds.</li><li><strong>Ram Disk</strong> is cleared on every reboot – don't install anything permanent there.</li><li><strong>The Workbench only shows files that have an icon (.info).</strong> To show everything: Window → Show → All Files.</li><li><strong>Browsing:</strong> classic Amiga browsers (e.g. AWeb, IBrowse) barely cope with modern HTTPS- and JavaScript-heavy websites. Simple sites, Aminet, FTP, IRC and BBSes work well.</li></ul>
+<hr>
+<h2 id="en-credits">Credits</h2>
+<p>The real work – firmware and concept – is by <strong>DIYTechnologist</strong>: <a href="https://github.com/DIYTechnologist/thea1200_esp_wifi">github.com/DIYTechnologist/thea1200_esp_wifi</a>. This guide merely documents one specific, successfully tested setup.</p>
+<p>Software: MiamiDX (Holger Kruse / Nordic Global), MUI (Stefan Stuntz), LhA (Stefan Boberg et al.), ESP-IDF (Espressif), usbipd-win (dorssel). All rights belong to their respective authors.</p>
+<h2 id="en-license">License</h2>
+<p>This guide is released under the <a href="https://github.com/schelter87/THEA1200-WIFI-Guide/blob/main/LICENSE">MIT License</a>.</p>
+</article>
+</main>
+<footer>
+  <p>© 2026 schelter87 · <a href="https://github.com/schelter87/THEA1200-WIFI-Guide">Quelltext auf GitHub / Source on GitHub</a> · <a href="https://github.com/schelter87/THEA1200-WIFI-Guide/blob/main/LICENSE">MIT-Lizenz / MIT License</a></p>
+</footer>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<script>
+(function(){
+  var d=document, root=d.documentElement;
+  root.classList.remove('nojs'); root.classList.add('js');
+  var TEXT={"de": {"title": "THEA1200 per WLAN ins Internet – Anleitung · schelter87", "copy": "Kopieren", "copied": "Kopiert", "fail": "Kopieren nicht möglich", "live": "In die Zwischenablage kopiert."}, "en": {"title": "THEA1200 Wi-Fi Internet Guide · schelter87", "copy": "Copy", "copied": "Copied", "fail": "Copy not possible", "live": "Copied to clipboard."}};
+  var arts={de:d.getElementById('lang-de'),en:d.getElementById('lang-en')};
+  var live=d.getElementById('live');
+  function setLang(lang,push){
+    if(!arts[lang]) lang='de';
+    arts.de.hidden=(lang!=='de'); arts.en.hidden=(lang!=='en');
+    root.lang=lang; d.title=TEXT[lang].title;
+    var links=d.querySelectorAll('[data-lang-link]');
+    for(var i=0;i<links.length;i++){
+      var on=links[i].getAttribute('data-lang-link')===lang && links[i].closest('.langs');
+      if(links[i].closest('.langs')) links[i].setAttribute('aria-current',on?'true':'false');
+    }
+    if(typeof markScrollers==='function') setTimeout(markScrollers,0);
+    if(push){
+      var url=location.pathname+(lang==='en'?'?lang=en':'');
+      try{history.replaceState(null,'',url);}catch(e){}
+    }
+  }
+  function initialLang(){
+    var h=location.hash.slice(1);
+    if(h.indexOf('en-')===0) return 'en';
+    if(h.indexOf('de-')===0) return 'de';
+    return /(?:^|[?&])lang=en(?:&|$)/.test(location.search)?'en':'de';
+  }
+  setLang(initialLang(),false);
+  if(location.hash){var t=d.getElementById(location.hash.slice(1)); if(t) t.scrollIntoView();}
+  window.addEventListener('hashchange',function(){
+    var h=location.hash.slice(1), lang=h.indexOf('en-')===0?'en':(h.indexOf('de-')===0?'de':null);
+    if(lang&&root.lang!==lang){ setLang(lang,false); var t=d.getElementById(h); if(t) t.scrollIntoView(); }
+  });
+  d.addEventListener('click',function(ev){
+    var a=ev.target.closest('[data-lang-link]');
+    if(a){
+      ev.preventDefault();
+      var lang=a.getAttribute('data-lang-link');
+      setLang(lang,true);
+      var h=arts[lang].querySelector('h1'); if(h){h.setAttribute('tabindex','-1'); h.focus();}
+      window.scrollTo(0,0);
+      return;
+    }
+    var b=ev.target.closest('.copy');
+    if(b){
+      var code=d.getElementById(b.getAttribute('data-target'));
+      var lang=b.closest('article').id==='lang-en'?'en':'de';
+      var done=function(ok){
+        b.textContent=ok?TEXT[lang].copied:TEXT[lang].fail;
+        b.classList.toggle('ok',ok);
+        live.textContent='';
+        setTimeout(function(){live.textContent=ok?TEXT[lang].live:TEXT[lang].fail;},60);
+        setTimeout(function(){b.textContent=TEXT[lang].copy;b.classList.remove('ok');},2000);
+      };
+      var text=code.textContent;
+      if(navigator.clipboard&&window.isSecureContext){
+        navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(fallback(text));});
+      } else done(fallback(text));
+    }
+  });
+  function markScrollers(){
+    var pres=d.querySelectorAll('pre[data-label]');
+    for(var i=0;i<pres.length;i++){
+      var p=pres[i];
+      if(p.scrollWidth>p.clientWidth+1){
+        p.setAttribute('tabindex','0'); p.setAttribute('role','region'); p.setAttribute('aria-label',p.getAttribute('data-label'));
+      } else { p.removeAttribute('tabindex'); p.removeAttribute('role'); p.removeAttribute('aria-label'); }
+    }
+  }
+  markScrollers();
+  var rt; window.addEventListener('resize',function(){clearTimeout(rt); rt=setTimeout(markScrollers,150);});
+  function fallback(text){
+    var ta=d.createElement('textarea'); ta.value=text; ta.setAttribute('readonly','');
+    ta.style.position='fixed'; ta.style.opacity='0'; d.body.appendChild(ta); ta.select();
+    var ok=false; try{ok=d.execCommand('copy');}catch(e){} d.body.removeChild(ta); return ok;
+  }
+})();
+</script>
+</body>
+</html>

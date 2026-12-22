@@ -1,8 +1,14 @@
+<!-- page:skip-start -->
 [🇩🇪 Deutsch](README.md) · **🇬🇧 English**
+<!-- page:skip-end -->
 
 # THEA1200 Wi-Fi Internet Guide · THEA1200 per WLAN ins Internet
 
+<!-- page:skip-start -->
 *Step-by-step guide (English) · [Deutsche Version hier](README.md)*
+
+🌐 **Read as a web page:** [schelter87.github.io/THEA1200-WIFI-Guide/?lang=en](https://schelter87.github.io/THEA1200-WIFI-Guide/?lang=en)
+<!-- page:skip-end -->
 
 This guide explains how to get the **THEA1200** by Retro Games Ltd. onto the internet using an **ESP32-S3** as a USB Wi-Fi adapter – including every pitfall that came up during the first build.
 
@@ -185,6 +191,8 @@ make flash PORT=/dev/ttyACM0
 ```
 
 Success looks like several "Hash of data verified" lines and "Hard resetting via RTS pin… Done" at the end. The many `NOTE:` messages during the build are informational only.
+
+> 💡 In WSL the CH343 is usually `/dev/ttyACM0`, because only that one port is passed through to Ubuntu. `ttyACM1` only matters on the THEA1200 (see [step 5](#5-thea1200-enable-the-serial-port)).
 
 ---
 
@@ -433,3 +441,13 @@ In testing: 0 % packet loss, round-trip times around 50 ms.
 The real work – firmware and concept – is by **DIYTechnologist**: [github.com/DIYTechnologist/thea1200_esp_wifi](https://github.com/DIYTechnologist/thea1200_esp_wifi). This guide merely documents one specific, successfully tested setup.
 
 Software: MiamiDX (Holger Kruse / Nordic Global), MUI (Stefan Stuntz), LhA (Stefan Boberg et al.), ESP-IDF (Espressif), usbipd-win (dorssel). All rights belong to their respective authors.
+
+## License
+
+This guide is released under the [MIT License](LICENSE).
+
+<!-- page:skip-start -->
+---
+
+**Updating the web page:** `index.html` is generated from `README.md` and `README.en.md`. After changing a README, run `python3 tools/build_page.py` (check only: `python3 tools/build_page.py --check`).
+<!-- page:skip-end -->
