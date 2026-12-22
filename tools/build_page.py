@@ -53,6 +53,7 @@ LANGS = {
 }
 
 REPO_URL = "https://github.com/schelter87/THEA1200-WIFI-Guide"
+OG_ALT = "THEA1200 per WLAN ins Internet – Anleitung · THEA1200 Wi-Fi Internet Guide"
 
 
 # ---------------------------------------------------------------- Markdown
@@ -441,7 +442,14 @@ def build():
 <meta property="og:url" content="{SITE}">
 <meta property="og:locale" content="{de['locale']}">
 <meta property="og:locale:alternate" content="{en['locale']}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="{SITE}og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="{html.escape(OG_ALT)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{SITE}og-image.png">
+<meta name="twitter:image:alt" content="{html.escape(OG_ALT)}">
 <meta name="twitter:title" content="{html.escape(de['title'])}">
 <meta name="twitter:description" content="{html.escape(de['desc'])}">
 <meta name="color-scheme" content="dark">
