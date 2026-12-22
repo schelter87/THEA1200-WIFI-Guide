@@ -1,0 +1,433 @@
+# THEA1200 per WLAN ins Internet · THEA1200 Wi-Fi Internet Guide
+
+*Schritt-für-Schritt-Anleitung (Deutsch) · Step-by-step guide (German)*
+
+Diese Anleitung beschreibt, wie man den **THEA1200** von Retro Games Ltd. mit einem **ESP32-S3** als USB-WLAN-Adapter ins Internet bringt – inklusive aller Stolperfallen, die beim ersten Aufbau aufgetreten sind.
+
+Grundlage ist das Open-Source-Projekt **[DIYTechnologist/thea1200_esp_wifi](https://github.com/DIYTechnologist/thea1200_esp_wifi)**. Diese Anleitung ergänzt es um eine ausführliche Beschreibung für Windows-Nutzer, die Einrichtung auf der Workbench und eine wichtige Abweichung bei bestimmten Boards (siehe [Schritt 5](#5-thea1200-serielle-schnittstelle-freischalten)).
+
+> ⚠️ **Inoffiziell und auf eigenes Risiko.** Weder Retro Games Ltd. noch der Autor des ESP32-Projekts unterstützen diese Anleitung. Vor Änderungen immer Sicherungskopien anlegen.
+
+---
+
+## Inhalt
+
+1. [So funktioniert es](#1-so-funktioniert-es)
+2. [Benötigte Hardware](#2-benötigte-hardware)
+3. [Firmware bauen und flashen (Windows + WSL)](#3-firmware-bauen-und-flashen-windows--wsl)
+4. [WLAN-Zugangsdaten auf den ESP32 schreiben](#4-wlan-zugangsdaten-auf-den-esp32-schreiben)
+5. [THEA1200: serielle Schnittstelle freischalten](#5-thea1200-serielle-schnittstelle-freischalten)
+6. [Software für die Workbench besorgen](#6-software-für-die-workbench-besorgen)
+7. [Auf dem Amiga entpacken und installieren](#7-auf-dem-amiga-entpacken-und-installieren)
+8. [MiamiDX einrichten](#8-miamidx-einrichten)
+9. [Verbindung testen](#9-verbindung-testen)
+10. [Fehlersuche](#10-fehlersuche)
+11. [Tipps zur Bedienung](#11-tipps-zur-bedienung)
+
+---
+
+## 1. So funktioniert es
+
+Der THEA1200 hat weder WLAN noch Ethernet. Intern läuft Linux mit einer angepassten Version des Amiga-Emulators Amiberry.
+
+Der Trick: Ein ESP32-S3 wird per USB angeschlossen und meldet sich unter Linux als serielle Schnittstelle. Amiberry leitet die emulierte serielle Schnittstelle des Amiga (`serial.device`) dorthin weiter. Auf dem ESP32 läuft ein PPP-Server, der die Daten per WLAN ins Internet weiterreicht. Auf dem Amiga baut der TCP/IP-Stack **MiamiDX** die PPP-Verbindung auf.
+
+```
+Amiga (MiamiDX) → serial.device → Amiberry → USB → ESP32-S3 (PPP-Server) → WLAN → Internet
+```
+
+Der ESP32 vergibt per PPP automatisch die Adressen: Amiga `10.77.0.2`, ESP32 (Gateway) `10.77.0.1`.
+
+---
+
+## 2. Benötigte Hardware
+
+### ESP32-S3-Board – auf den USB-Chip achten!
+
+Der Linux-Kernel des THEA1200 erkennt nur bestimmte USB-Seriell-Chips.
+
+| USB-Chip auf dem Board | Funktioniert am THEA1200? |
+|---|---|
+| **CH343** (CDC-ACM) | ✅ ja – empfohlen |
+| FTDI (FT232 / FT231X) | ✅ laut Projekt ja |
+| CP2102 / CP2104 | ❌ nein |
+| CH340 | ❌ nein |
+| nur nativer USB-Anschluss, ohne Wandler-Chip | ❌ derzeit nicht (im Projekt noch nicht umgesetzt) |
+
+**Getestet und funktionierend:** Waveshare **ESP32-S3-DEV-KIT-N16R8** (WROOM-1-Modul, CH343 + CH334 auf der Platine). Die Variante **N8R8** ist baugleich bis auf den kleineren Flash-Speicher und sollte genauso funktionieren.
+
+Nicht geeignet bzw. nicht empfohlen:
+- **ESP32-S3-Nano** und ähnliche Mini-Boards: haben nur den nativen USB-Anschluss, keinen CH343.
+- Varianten mit **WROOM-2-Modul** (z. B. „N32R16V“, 32 MB Flash): nutzen Octal-SPI-Flash und bräuchten eine angepasste Build-Konfiguration.
+
+Bei günstigen „DevKitC-1“-Nachbauten unbedingt in der Artikelbeschreibung auf **CH343** achten – optisch gleiche Boards gibt es auch mit CP2102 oder CH340.
+
+Ob das Board mit oder ohne aufgelötete Stiftleisten kommt, ist egal; die Pins werden nicht benutzt.
+
+### Außerdem
+
+- **USB-Kabel mit Datenleitungen** (kein reines Ladekabel), passend zum Board (meist USB-C auf USB-A).
+- **2,4-GHz-WLAN** – der ESP32 kann kein 5 GHz.
+- Ein **USB-Stick** für den Datenaustausch mit dem THEA1200.
+- Ein PC zum Bauen der Firmware (hier beschrieben: Windows 10/11).
+
+---
+
+## 3. Firmware bauen und flashen (Windows + WSL)
+
+Das Projekt stellt (Stand dieser Anleitung) **keine fertige Firmware** bereit; sie muss mit ESP-IDF gebaut werden. Die Build-Befehle sind für Linux gedacht. Unter Windows geht das am einfachsten mit **WSL** (Linux in Windows).
+
+### 3.1 Virtualisierung aktivieren
+
+WSL2 braucht die Hardware-Virtualisierung der CPU.
+
+- Prüfen: Task-Manager → **Leistung → CPU** → „Virtualisierung: **Aktiviert**“?
+- Falls deaktiviert: im BIOS/UEFI einschalten. Bei AMD heißt die Option meist **SVM Mode**, bei Intel **Intel Virtualization Technology / VT-x**.
+
+### 3.2 WSL mit Ubuntu 24.04 installieren
+
+> ⚠️ **Wichtig: Ubuntu 24.04 verwenden, nicht neuer.** Laut Projekt braucht der ESP-IDF-Installer **Python 3.9 bis 3.13**. Neuere Ubuntu-Versionen bringen ein zu neues Python mit.
+
+In einer PowerShell **als Administrator**:
+
+```powershell
+wsl --install -d Ubuntu-24.04
+```
+
+Falls eine Fehlermeldung zur „VM-Plattform“ kommt:
+
+```powershell
+wsl.exe --install --no-distribution
+```
+
+… dann den PC neu starten und den ersten Befehl wiederholen. Beim ersten Start fragt Ubuntu nach einem Linux-Benutzernamen und Passwort.
+
+Wichtig ist, später auch wirklich **diese** Ubuntu-Version zu öffnen:
+
+```powershell
+wsl -l -v                 # zeigt alle installierten Linux-Versionen
+wsl -d Ubuntu-24.04       # startet gezielt Ubuntu 24.04
+```
+
+Im Ubuntu-Fenster kontrollieren: `python3 --version` sollte **3.12.x** zeigen.
+
+> 💡 Die Befehle in Abschnitt 3.3 bis 4 gehören ins **Ubuntu-Fenster** (Eingabezeile `benutzer@rechner:~$`), nicht in die PowerShell (`PS C:\...>`). In der PowerShell funktionieren weder `~` noch `make` oder `.sh`-Skripte wie erwartet.
+
+### 3.3 Werkzeuge, ESP-IDF und Projekt installieren (im Ubuntu-Fenster)
+
+```bash
+cd ~
+sudo apt update
+sudo apt install -y git wget flex bison gperf python3 python3-pip python3-venv cmake ninja-build ccache libffi-dev libssl-dev dfu-util libusb-1.0-0 make
+sudo usermod -aG dialout $USER
+
+mkdir -p ~/esp
+git clone -b v6.0.1 --recursive https://github.com/espressif/esp-idf.git ~/esp/esp-idf
+cd ~/esp/esp-idf && ./install.sh esp32s3
+
+git clone https://github.com/DIYTechnologist/thea1200_esp_wifi.git ~/thea1200_esp_wifi
+```
+
+Am Ende von `install.sh` sollte „All done!“ stehen.
+
+Danach einmal WSL neu starten, damit die `dialout`-Rechte greifen – in der PowerShell:
+
+```powershell
+wsl --shutdown
+```
+
+### 3.4 ESP32 an WSL durchreichen (usbipd)
+
+WSL sieht USB-Geräte nicht von selbst. Dafür gibt es **usbipd-win**:
+
+```powershell
+winget install --exact dorssel.usbipd-win
+```
+
+Danach die PowerShell schließen und neu öffnen (als Administrator), ESP32 anstecken:
+
+```powershell
+usbipd list
+```
+
+Boards wie das Waveshare DEV-KIT erscheinen hier **zweimal**:
+
+| Eintrag (Beispiel) | Was ist das? |
+|---|---|
+| `303a:1001` „USB JTAG/serial debug unit“ | nativer USB-Anschluss des ESP32 – **nicht** verwenden |
+| `1a86:55d3` „USB-Enhanced-SERIAL CH343“ | der CH343 – **diesen** verwenden |
+
+Mit der BUSID des **CH343** (ganz links in der Liste, z. B. `1-2`):
+
+```powershell
+usbipd bind --busid <BUSID>
+usbipd attach --wsl --busid <BUSID>
+```
+
+Dabei muss ein Ubuntu-Fenster geöffnet sein. `bind` ist nur einmal nötig; `attach` muss nach jedem Neustart von Windows/WSL und nach jedem Abstecken wiederholt werden.
+
+Im Ubuntu-Fenster prüfen:
+
+```bash
+ls /dev/ttyACM*
+```
+
+### 3.5 Bauen und flashen (im Ubuntu-Fenster)
+
+```bash
+. ~/esp/esp-idf/export.sh
+cd ~/thea1200_esp_wifi
+make set-target
+make build
+make flash PORT=/dev/ttyACM0
+```
+
+Erfolgreich, wenn am Ende mehrfach „Hash of data verified“ und „Hard resetting via RTS pin… Done“ steht. Die vielen `NOTE:`-Meldungen während des Builds sind nur Hinweise.
+
+---
+
+## 4. WLAN-Zugangsdaten auf den ESP32 schreiben
+
+```bash
+cd ~/thea1200_esp_wifi
+cp wifi_credentials.csv.example wifi_credentials.csv
+cat wifi_credentials.csv      # Aufbau ansehen
+nano wifi_credentials.csv     # bearbeiten
+```
+
+> ⚠️ **Stolperfalle:** Die Beispieldatei enthält Erklärzeilen mit `#` davor. Nicht einfach die Raute vor einer **Erklärzeile** löschen – sonst landet deren Text im WLAN-Namen. Die Datenzeile muss **direkt mit dem WLAN-Namen beginnen**, im Format, das die Beispielzeile vorgibt.
+
+In nano: speichern mit **Strg+O**, Enter, beenden mit **Strg+X**.
+
+```bash
+make provision PORT=/dev/ttyACM0
+```
+
+Kontrolle: In der letzten Zeile muss exakt `Provisioned SSID '<dein WLAN-Name>'` stehen – ohne zusätzlichen Text.
+
+Optionaler Test, ob der PPP-Server antwortet:
+
+```bash
+make probe PORT=/dev/ttyACM0
+```
+
+Erwartet: `PASS: ESP32 PPP server responded with PPP/LCP frames.`
+
+Danach ist am PC nichts mehr zu tun. Den ESP32 an einen USB-Port des THEA1200 stecken.
+
+---
+
+## 5. THEA1200: serielle Schnittstelle freischalten
+
+Der THEA1200 hat im Systemmanager keine Einstellung für die serielle Schnittstelle. Die Weiterleitung wird in der Amiberry-Konfigurationsdatei eingetragen.
+
+Im getesteten Aufbau lagen die Workbench-Festplatten und die Konfiguration auf dem USB-Stick:
+
+```
+thea1200_system.uae   ← Amiberry-Konfiguration
+thea1200_system.vhd   ← Laufwerk "System"
+thea1200_work.vhd     ← Laufwerk "Work"
+```
+
+> ⚠️ **Vorher:** THEA1200 ausschalten, Stick an den PC, **Sicherungskopie dieser drei Dateien** anlegen. Die `.vhd`-Dateien niemals löschen, verschieben oder umbenennen.
+
+`thea1200_system.uae` mit einem Texteditor öffnen und **ans Ende** anfügen:
+
+```ini
+serial_port=/dev/ttyACM1
+serial_hardware_ctsrts=false
+serial_translate=false
+```
+
+Jede Einstellung in einer eigenen Zeile, ohne Leerzeichen um das `=`. Als UTF-8 speichern.
+
+### ⭐ Wichtig: `ttyACM1` statt `ttyACM0`
+
+Die Projektdokumentation nennt `/dev/ttyACM0`. **Bei Boards mit zwei USB-Funktionen** (wie dem Waveshare ESP32-S3-DEV-KIT mit CH343 + CH334-Hub) meldet sich unter Linux zusätzlich der native USB-JTAG-Anschluss des ESP32 – ebenfalls als `ttyACM`. Dieser wird zuerst erkannt und belegt `ttyACM0`; der CH343, über den PPP läuft, wird dann **`ttyACM1`**.
+
+Symptom bei falschem Port: MiamiDX hängt bei „Configuring PPP level LCP“ und meldet danach „unable to configure the link level protocol“.
+
+**Faustregel:** Zuerst `ttyACM1` probieren; funktioniert es nicht, `ttyACM0`.
+
+Stick in den **ausgeschalteten** THEA1200 stecken und einschalten.
+
+---
+
+## 6. Software für die Workbench besorgen
+
+Alles kostenlos im [Aminet](https://aminet.net). Die Dateien **ungeöffnet** (als `.lha`) ins Hauptverzeichnis des USB-Sticks kopieren:
+
+| Datei | Wozu | Download |
+|---|---|---|
+| `lha.run` | Entpacker für den Amiga (LhA 2.15, selbstentpackend) | https://aminet.net/util/arc/lha.run |
+| `mui38usr.lha` | MUI 3.8 – Oberfläche, die MiamiDX braucht | https://aminet.net/util/libs/mui38usr.lha |
+| `MiamiDx10cmain.lha` | MiamiDX Hauptarchiv (**ohne** Bindestrich im Namen!) | https://aminet.net/comm/tcp/MiamiDx10cmain.lha |
+| `MiamiDx10c-MUI.lha` | MUI-Oberfläche für MiamiDX | https://aminet.net/comm/tcp/MiamiDx10c-MUI.lha |
+
+Falls ein Aminet-Link nicht direkt lädt: Auf den Aminet-Paketseiten ist der Download die unscheinbare Zeile **„Download: …lha“** im Infokasten oben. Alternativ einen Spiegelserver verwenden, z. B. `https://ftp.fau.de/aminet/` + gleicher Pfad.
+
+> ⚠️ **Nicht unter Windows (z. B. mit 7-Zip) entpacken!** Im Test liefen die Amiga-Installer mit unter Windows entpackten Dateien nicht durch (Fehler `COPYLIB: Kann Datei nicht öffnen`). Auf dem Amiga mit LhA entpackt, funktionierte alles.
+
+> 💡 Den Stick mit den `.vhd`-Dateien nur bei **ausgeschaltetem** THEA1200 einstecken oder abziehen – System und Work laufen davon.
+
+---
+
+## 7. Auf dem Amiga entpacken und installieren
+
+THEA1200 in die Workbench starten, **System → Shell** öffnen. Das Laufwerk des Sticks findet man mit:
+
+```
+info
+```
+
+Im Folgenden steht `STICK:` für den Gerätenamen des Sticks aus der `info`-Liste (z. B. `DH2:`). Gerätenamen haben den Vorteil, dass keine Anführungszeichen nötig sind (Volume-Namen wie „USB Fixed“ enthalten Leerzeichen).
+
+### 7.1 LhA installieren
+
+```
+cd RAM:
+copy STICK:lha.run RAM:
+protect lha.run +e
+lha.run
+copy lha_68020 C:lha
+protect C:lha +e
+```
+
+### 7.2 MUI installieren
+
+```
+lha x STICK:mui38usr.lha RAM:MUI38/
+```
+
+Auf der Workbench **Ram Disk → MUI38 → MUI → Install-MUI** starten, „Geübter Benutzer“ wählen.
+
+> ⚠️ Beim Zielort **`Work:`** auswählen (ggf. über „Laufwerke anz.“), **nicht** den USB-Stick.
+
+Danach **richtig neu starten** (Strg + linke Amiga + rechte Amiga) – erst dann ist MUI aktiv. Kontrolle in der Shell:
+
+```
+version muimaster.library
+```
+
+### 7.3 MiamiDX installieren
+
+Beide Archive **in denselben Ordner** entpacken (so vorgesehen):
+
+```
+lha x STICK:MiamiDx10cmain.lha RAM:Miami/
+lha x STICK:MiamiDx10c-MUI.lha RAM:Miami/
+```
+
+**Ram Disk → Miami → MiamiDx10_Install → Install** starten:
+- Symbole: **standard**
+- Oberfläche: **MUI**
+- Zielort: **Work:** (nicht Ram Disk, nicht USB-Stick)
+
+Danach neu starten. MiamiDX liegt anschließend in `Work:`.
+
+> Hinweis: Ohne Registrierung läuft MiamiDX als „Evaluation Version“.
+
+---
+
+## 8. MiamiDX einrichten
+
+`Work:MiamiDx` starten. In MiamiDX hängen drei Dinge zusammen: ein **Hardware**-Profil, ein **Dialer**-Profil und das **Interface**, das beide verwendet. Die Namen der Profile sind frei wählbar.
+
+### 8.1 Hardware → New → Serial
+
+| Feld | Wert |
+|---|---|
+| Name | z. B. `ESP32` |
+| Type | serial device driver |
+| Driver | `serial.device` (MiamiDX ergänzt `DEVS:` selbst) |
+| Unit | `0` |
+| Speed | **115200** |
+| Flow control | **Xon/Xoff** (Pflicht laut Projekt) |
+| MTU | `1500` |
+| Use CD | **aus** (der ESP32 liefert kein Carrier-Detect) |
+| EOF mode | auto |
+| Serial mode | 8N1 |
+
+> Achtung: Wenn das Feld **Driver** leer bleibt, meldet MiamiDX später „unable to open device '' unit 0“.
+
+### 8.2 Dialer → New
+
+| Feld | Wert |
+|---|---|
+| Name | z. B. `Nullmodem` |
+| Dial script | **komplett leeren** (erste Zeile anklicken → Del, bis leer) |
+| Phone numbers | leer |
+| Login ID / Password | leer |
+
+### 8.3 Interfaces → New
+
+- Interface type: **PPP dial-out**, Interface: **Internet**
+- Hardware: das eben angelegte Profil
+- Dialer: das eben angelegte Profil
+- **IP type: dynamic**
+- **Gateway type: dynamic**
+
+### 8.4 DNS-Server eintragen
+
+**Database** → Umschalter oben auf **DNS servers** stellen → **Add** → `1.1.1.1`, nochmals **Add** → `1.0.0.1`.
+
+### 8.5 Speichern!
+
+> ⚠️ MiamiDX speichert **nicht automatisch**. Rechte Maustaste → Menü **Project → Save**. Ohne Speichern sind alle Einstellungen nach dem nächsten Neustart weg.
+
+---
+
+## 9. Verbindung testen
+
+In MiamiDX **Interfaces → Online** klicken. Öffnet sich das Wähl-Fenster („Miami dial window“), dort **Online (F2)** drücken – das überspringt das Wählen.
+
+Der Status in der Interface-Liste sollte auf **online** wechseln.
+
+In der Shell testen (Abbruch mit **Strg+C**):
+
+```
+Work:MiamiPing 10.77.0.1     ; ESP32 erreichbar?
+Work:MiamiPing 1.1.1.1       ; Internet erreichbar?
+Work:MiamiPing aminet.net    ; Namensauflösung (DNS) ok?
+```
+
+Im Test: 0 % Paketverlust, Antwortzeiten um 50 ms.
+
+---
+
+## 10. Fehlersuche
+
+| Problem | Ursache / Lösung |
+|---|---|
+| PowerShell: `install.sh`, `make` oder `~` funktionieren nicht | Befehle gehören ins **Ubuntu-Fenster**, nicht in die PowerShell. |
+| `wsl --install` meldet fehlende Virtualisierung | `wsl.exe --install --no-distribution`, Neustart; ggf. SVM/VT-x im BIOS aktivieren. |
+| ESP-IDF-Installer meckert über Python | Ubuntu-Version zu neu → Ubuntu **24.04** verwenden (`wsl -d Ubuntu-24.04`). |
+| `usbipd` nicht gefunden | `winget install --exact dorssel.usbipd-win`, danach PowerShell neu öffnen. |
+| `usbipd attach`: „no WSL 2 distribution running“ | Vorher ein Ubuntu-Fenster öffnen und offen lassen. |
+| Kein `/dev/ttyACM*` in Ubuntu | `usbipd attach` wiederholen; Datenkabel prüfen. |
+| `Provisioned SSID` enthält fremden Text | Erklärtext aus der CSV gelöscht statt nur Werte eingetragen – Datei korrigieren, erneut `make provision`. |
+| Amiga-Installer: `COPYLIB: Kann Datei nicht öffnen` | Archiv auf dem Amiga mit LhA entpacken statt unter Windows; Ziel `Work:` statt USB-Stick. |
+| MiamiDX-Installer: „You need to install MUI 3.8 …“ | MUI nicht (vollständig) installiert oder kein Neustart danach. Prüfen mit `version muimaster.library`. |
+| MiamiDX: „No dialer definition exists yet“ | Erst unter **Dialer** ein Profil anlegen, dann das Interface. |
+| MiamiDX: „unable to open device '' unit 0“ | Im Hardware-Profil fehlt `serial.device` im Feld Driver. |
+| MiamiDX hängt bei „Configuring PPP level LCP“ → „unable to configure the link level protocol“ | Daten kommen nicht beim ESP32 an. `serial_port` in der `.uae` prüfen – **`ttyACM1` / `ttyACM0` tauschen** (siehe Schritt 5). Läuft noch ein anderes Programm, das die serielle Schnittstelle belegt (z. B. ein Terminalprogramm)? Dann neu starten. |
+| MiamiDX-Einstellungen nach Neustart weg | Nicht gespeichert → **Project → Save**. |
+| Bildschirm nach Start eines Programms schwarz | **Linke Amiga + N** holt die Workbench nach vorne; **Linke Amiga + M** blättert durch die Bildschirme. |
+
+---
+
+## 11. Tipps zur Bedienung
+
+- **Tastatur:** Die Workbench nutzt anfangs ggf. das US-Layout. Dann gilt: `:` = Umschalt + Ö, `"` = Umschalt + Ä, `/` = Taste rechts neben dem Punkt, `-` = ß-Taste, **Y und Z vertauscht**. Umstellen über **Prefs → Input**.
+- **Neustart:** Strg + linke Amiga + rechte Amiga. Vorher Programme schließen und ein paar Sekunden warten.
+- **Ram Disk** wird bei jedem Neustart geleert – nichts Dauerhaftes dort installieren.
+- **Workbench zeigt nur Dateien mit Symbol (.info).** Alles anzeigen: Fenster → Anzeigen → Alle Dateien.
+- **Browser:** Klassische Amiga-Browser (z. B. AWeb, IBrowse) kommen mit modernen, HTTPS- und JavaScript-lastigen Webseiten kaum zurecht. Gut nutzbar sind einfache Seiten, Aminet, FTP, IRC und Mailboxen.
+
+---
+
+## Danksagung
+
+Die eigentliche Arbeit – Firmware und Konzept – stammt von **DIYTechnologist**: [github.com/DIYTechnologist/thea1200_esp_wifi](https://github.com/DIYTechnologist/thea1200_esp_wifi). Diese Anleitung dokumentiert lediglich einen konkreten, erfolgreich getesteten Aufbau.
+
+Software: MiamiDX (Holger Kruse / Nordic Global), MUI (Stefan Stuntz), LhA (Stefan Boberg u. a.), ESP-IDF (Espressif), usbipd-win (dorssel). Alle Rechte bei den jeweiligen Autoren.
