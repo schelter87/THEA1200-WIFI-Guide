@@ -1,6 +1,8 @@
+**🇩🇪 Deutsch** · [🇬🇧 English](README.en.md)
+
 # THEA1200 per WLAN ins Internet · THEA1200 Wi-Fi Internet Guide
 
-*Schritt-für-Schritt-Anleitung (Deutsch) · Step-by-step guide (German)*
+*Schritt-für-Schritt-Anleitung (Deutsch) · [English version here](README.en.md)*
 
 Diese Anleitung beschreibt, wie man den **THEA1200** von Retro Games Ltd. mit einem **ESP32-S3** als USB-WLAN-Adapter ins Internet bringt – inklusive aller Stolperfallen, die beim ersten Aufbau aufgetreten sind.
 
