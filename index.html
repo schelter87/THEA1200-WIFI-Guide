@@ -120,7 +120,7 @@ footer a{color:var(--ink)}
 <aside class="note warn"><p>⚠️ <strong>Inoffiziell und auf eigenes Risiko.</strong> Weder Retro Games Ltd. noch der Autor des ESP32-Projekts unterstützen diese Anleitung. Vor Änderungen immer Sicherungskopien anlegen.</p></aside>
 <hr>
 <h2 id="de-inhalt">Inhalt</h2>
-<ol><li><a href="#de-1-so-funktioniert-es">So funktioniert es</a></li><li><a href="#de-2-benötigte-hardware">Benötigte Hardware</a></li><li><a href="#de-3-firmware-bauen-und-flashen-windows--wsl">Firmware bauen und flashen (Windows + WSL)</a></li><li><a href="#de-4-wlan-zugangsdaten-auf-den-esp32-schreiben">WLAN-Zugangsdaten auf den ESP32 schreiben</a></li><li><a href="#de-5-thea1200-serielle-schnittstelle-freischalten">THEA1200: serielle Schnittstelle freischalten</a></li><li><a href="#de-6-software-für-die-workbench-besorgen">Software für die Workbench besorgen</a></li><li><a href="#de-7-auf-dem-amiga-entpacken-und-installieren">Auf dem Amiga entpacken und installieren</a></li><li><a href="#de-8-miamidx-einrichten">MiamiDX einrichten</a></li><li><a href="#de-9-verbindung-testen">Verbindung testen</a></li><li><a href="#de-10-fehlersuche">Fehlersuche</a></li><li><a href="#de-11-tipps-zur-bedienung">Tipps zur Bedienung</a></li></ol>
+<ol><li><a href="#de-1-so-funktioniert-es">So funktioniert es</a></li><li><a href="#de-2-benötigte-hardware">Benötigte Hardware</a></li><li><a href="#de-3-firmware-bauen-und-flashen-windows--wsl">Firmware bauen und flashen (Windows + WSL)</a></li><li><a href="#de-4-wlan-zugangsdaten-auf-den-esp32-schreiben">WLAN-Zugangsdaten auf den ESP32 schreiben</a></li><li><a href="#de-5-thea1200-serielle-schnittstelle-freischalten">THEA1200: serielle Schnittstelle freischalten</a></li><li><a href="#de-6-software-für-die-workbench-besorgen">Software für die Workbench besorgen</a></li><li><a href="#de-7-auf-dem-amiga-entpacken-und-installieren">Auf dem Amiga entpacken und installieren</a></li><li><a href="#de-8-miamidx-einrichten">MiamiDX einrichten</a></li><li><a href="#de-9-verbindung-testen">Verbindung testen</a></li><li><a href="#de-10-fehlersuche">Fehlersuche</a></li><li><a href="#de-11-tipps-zur-bedienung">Tipps zur Bedienung</a></li><li><a href="#de-12-extras-browser-e-mail-png-bilder-und-uhrzeit">Extras: Browser, E-Mail, PNG-Bilder und Uhrzeit</a></li></ol>
 <hr>
 <h2 id="de-1-so-funktioniert-es">1. So funktioniert es</h2>
 <p>Der THEA1200 hat weder WLAN noch Ethernet. Intern läuft Linux mit einer angepassten Version des Amiga-Emulators Amiberry.</p>
@@ -287,6 +287,56 @@ Work:MiamiPing aminet.net    ; Namensauflösung (DNS) ok?</code></pre></div>
 <h2 id="de-11-tipps-zur-bedienung">11. Tipps zur Bedienung</h2>
 <ul><li><strong>Tastatur:</strong> Die Workbench nutzt anfangs ggf. das US-Layout. Dann gilt: <code>:</code> = Umschalt + Ö, <code>&quot;</code> = Umschalt + Ä, <code>/</code> = Taste rechts neben dem Punkt, <code>-</code> = ß-Taste, <strong>Y und Z vertauscht</strong>. Umstellen über <strong>Prefs → Input</strong>.</li><li><strong>Neustart:</strong> Strg + linke Amiga + rechte Amiga. Vorher Programme schließen und ein paar Sekunden warten.</li><li><strong>Ram Disk</strong> wird bei jedem Neustart geleert – nichts Dauerhaftes dort installieren.</li><li><strong>Workbench zeigt nur Dateien mit Symbol (.info).</strong> Alles anzeigen: Fenster → Anzeigen → Alle Dateien.</li><li><strong>Browser:</strong> Klassische Amiga-Browser (z. B. AWeb, IBrowse) kommen mit modernen, HTTPS- und JavaScript-lastigen Webseiten kaum zurecht. Gut nutzbar sind einfache Seiten, Aminet, FTP, IRC und Mailboxen.</li></ul>
 <hr>
+<h2 id="de-12-extras-browser-e-mail-png-bilder-und-uhrzeit">12. Extras: Browser, E-Mail, PNG-Bilder und Uhrzeit</h2>
+<p>Optional – wenn die Verbindung steht. Alles hier wurde auf dem THEA1200 (Workbench 3.1, 68020) getestet. Archive wie in Schritt 6 ungeöffnet auf den Stick legen und auf dem Amiga mit LhA entpacken.</p>
+<h3 id="de-121-zuerst-mehr-speicher-geben">12.1 Zuerst: mehr Speicher geben</h3>
+<p>Die THEA1200-Workbench startet mit wenig Speicher. Mit AmiSSL und YAM reicht das nicht: Programme stürzen ab (z. B. Guru <code>80000008</code>) oder Verbindungen brechen mit leeren Antworten ab.</p>
+<p>Der Speicher wird <strong>im THEA-Menü</strong> eingestellt, nicht in der <code>.uae</code>-Datei (Einträge wie <code>fastmem_size</code> werden ignoriert): <strong>HOME-Taste 2 Sekunden halten</strong> → Workbench-Einstellungen → Regler <strong>Speicher</strong> auf das Maximum (40 MB = 8 MB Chip + 32 MB Fast). Prüfen in der Shell mit <code>avail</code>.</p>
+<h3 id="de-122-https-amissl">12.2 HTTPS: AmiSSL</h3>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Tabelle 7"><table><thead><tr><th scope="col">Datei</th><th scope="col">Wozu</th></tr></thead><tbody><tr><td><code>AmiSSL-v5-OS3.lha</code></td><td>AmiSSL 5 – braucht u. a. AWeb (Aminet <code>util/libs/</code>)</td></tr><tr><td><code>AmiSSL-v6-OS3.lha</code></td><td>AmiSSL 6 – braucht der aktuelle YAM (Aminet <code>util/libs/</code>)</td></tr></tbody></table></div>
+<p>Beide mit ihrem Installer nach <code>Work:AmiSSL</code> installieren, <strong>zuerst v5, dann v6</strong>. Sie vertragen sich nebeneinander. Danach neu starten.</p>
+<h3 id="de-123-browser-aweb">12.3 Browser: AWeb</h3>
+<ul><li><code>ClassAct2Demo.lha</code> (Aminet <code>dev/gui/</code>) – Oberflächen-Klassen, die AWeb braucht. Installer starten, 68020-Version wählen.</li><li>AWeb APL 3.5 (Aminet <code>comm/www/</code>) mit dem Installer nach <code>Work:</code> installieren.</li><li><strong>Stürzt AWeb beim Start ab (Guru <code>8000000B</code>):</strong> Die 68020-Version läuft im THEA nicht. Aus <code>aweb_3_5_091.lha</code> die Datei <code>aweb.000</code> (68000-Version) nehmen und das Programm <code>AWeb</code> damit ersetzen. Das Original vorher umbenennen, z. B. in <code>AWeb.alt</code>.</li><li>Fragt AWeb beim ersten HTTPS-Aufruf nach einem unbekannten Zertifikat, kann man es mit <strong>Accept</strong> annehmen.</li></ul>
+<h3 id="de-124-e-mail-yam">12.4 E-Mail: YAM</h3>
+<p>YAM 2.10 als Nightly-Build für AmigaOS 3 von <a href="http://nightly.yam.ch/">nightly.yam.ch</a> laden (braucht AmiSSL 6.1 oder neuer). Den langen Dateinamen <strong>am PC kürzen</strong>, z. B. auf <code>YAM.lha</code> – die Workbench schneidet Namen ab etwa 30 Zeichen ab.</p>
+<p>YAM braucht zusätzlich (alles Aminet): <code>codesets</code> und die MUI-Klassen <code>MCC_BetterString</code>, <code>MCC_NList</code>, <code>MCC_TextEditor</code> und <code>MCC_TheBar</code>. Aus jedem Archiv nur die AmigaOS-3-Dateien kopieren:</p>
+<div class="code"><button type="button" class="copy" data-target="de-code-23" aria-label="Code kopieren">Kopieren</button><pre data-label="Code"><code id="de-code-23">copy codesets/Libs/AmigaOS3/codesets.library LIBS:
+copy codesets/Charsets LIBS:Charsets ALL QUIET
+copy MCC_NList/Libs/MUI/AmigaOS3/#?.mc? MUI:Libs/mui/</code></pre></div>
+<p>(Die <code>copy</code>-Zeile für <code>MCC_NList</code> entsprechend für die anderen drei MCC-Pakete wiederholen.) Danach neu starten.</p>
+<p><strong>Konto einrichten</strong> (Beispiel für einen Anbieter mit SSL-Ports):</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Tabelle 8"><table><thead><tr><th scope="col"></th><th scope="col">Server</th><th scope="col">Port</th><th scope="col">Sicherheit</th></tr></thead><tbody><tr><td>Empfang (POP3)</td><td>Mailserver des Anbieters</td><td><strong>995</strong></td><td>SSL/TLS</td></tr><tr><td>Versand (SMTP)</td><td>Mailserver des Anbieters</td><td><strong>465</strong></td><td>SSL/TLS, Authentifizierung an</td></tr></tbody></table></div>
+<aside class="note"><p>💡 <strong>Passwort und US-Tastatur:</strong> Mit dem US-Layout landen <code>y</code>/<code>z</code> und Sonderzeichen falsch im Passwortfeld – YAM meldet dann nur „Couldn't connect“. Am einfachsten ein Passwort <strong>ohne y, z und Sonderzeichen</strong> verwenden.</p></aside>
+<aside class="note"><p>💡 <strong>Fehlersuche bei YAM:</strong> Es gibt eine Debug-Version (<code>YAM.debug</code>). Mit <code>setenv yamdebug net,stdout</code> und <code>YAM.debug &gt;RAM:log.txt</code> landet ein genaues Protokoll der Verbindung in <code>RAM:log.txt</code>. Danach wieder löschen – die Datei ist über 40 MB groß.</p></aside>
+<h3 id="de-125-png-bilder-png-datatype">12.5 PNG-Bilder: PNG-Datatype</h3>
+<p>Die Workbench 3.1 kann von sich aus kein PNG (YAM-Symbole fehlen dann). Andere PNG-Datatypes wie WarpPNG brauchen <code>picture.datatype</code> v43 und laufen hier nicht.</p>
+<p><code>PNG_dt.lha</code> (Aminet <code>util/dtype/</code>) entpacken und kopieren:</p>
+<div class="code"><button type="button" class="copy" data-target="de-code-24" aria-label="Code kopieren">Kopieren</button><pre data-label="Code"><code id="de-code-24">copy PNG_dt/Devs/DataTypes/PNG#? DEVS:DataTypes/
+copy PNG_dt/Classes/DataTypes/png.datatype.020 SYS:Classes/DataTypes/png.datatype
+AddDataTypes REFRESH</code></pre></div>
+<h3 id="de-126-uhrzeit-automatisch-stellen">12.6 Uhrzeit automatisch stellen</h3>
+<p>Der THEA1200 vergisst beim Ausschalten die Uhrzeit (sie steht danach auf dem 1. Januar). Mails bekommen dann ein falsches Datum. Lösung: die Zeit bei jeder Verbindung aus dem Internet holen.</p>
+<p><code>sntp.lha</code> (Aminet <code>comm/net/</code>) entpacken, dann:</p>
+<div class="code"><button type="button" class="copy" data-target="de-code-25" aria-label="Code kopieren">Kopieren</button><pre data-label="Code"><code id="de-code-25">copy sntp/sntp C:
+setenv TZONE CET-1
+copy ENV:TZONE ENVARC:</code></pre></div>
+<p><code>CET-1</code> ist die deutsche Winterzeit; im Sommer <code>CET-2</code>. Test (Miami online): <code>sntp pool.ntp.org</code>, dann <code>date</code>.</p>
+<aside class="note warn"><p>⚠️ <strong>AveNTP</strong> holt zwar die richtige Zeit, kann sie mit einer deutschen Workbench aber nicht setzen (Fehler <code>Bad args</code>), weil es den Befehl <code>date</code> mit englischen Monatsnamen aufruft.</p></aside>
+<p>Damit es automatisch läuft, eine Textdatei <code>S:ZeitSync</code> mit diesem Inhalt anlegen (z. B. mit <code>ed S:ZeitSync</code>):</p>
+<div class="code"><button type="button" class="copy" data-target="de-code-26" aria-label="Code kopieren">Kopieren</button><pre data-label="Code"><code id="de-code-26">lab nochmal
+wait 30
+C:sntp &gt;T:sntp.log pool.ntp.org
+search T:sntp.log stratum quiet
+if warn
+  skip nochmal back
+endif
+delete T:sntp.log quiet</code></pre></div>
+<p>und beim Start im Hintergrund aufrufen:</p>
+<div class="code"><button type="button" class="copy" data-target="de-code-27" aria-label="Code kopieren">Kopieren</button><pre data-label="Code"><code id="de-code-27">echo &gt;&gt;S:User-Startup &quot;run &gt;NIL: execute S:ZeitSync&quot;</code></pre></div>
+<p>Das Skript versucht es alle 30 Sekunden, bis Miami online ist und der Zeitserver geantwortet hat. (<code>sntp</code> selbst meldet auch ohne Verbindung keinen Fehler, deshalb prüft das Skript die Ausgabe.) Ein Amiga-Forever-Update kann die User-Startup ersetzen – dann die <code>echo</code>-Zeile erneut eingeben.</p>
+<h3 id="de-127-tipp-befehle-vom-pc-aus-vorbereiten">12.7 Tipp: Befehle vom PC aus vorbereiten</h3>
+<p>Lange Befehlsfolgen am PC in eine Textdatei schreiben, auf den Stick kopieren und auf dem Amiga mit <code>execute STICK:datei.txt</code> ausführen. Das spart Tipparbeit und Tippfehler mit dem US-Layout. Wichtig: Die Datei braucht Unix-Zeilenenden (LF) – in einem Editor wie Notepad++ oder VS Code speichern, nicht im Windows-Editor.</p>
+<hr>
 <h2 id="de-danksagung">Danksagung</h2>
 <p>Die eigentliche Arbeit – Firmware und Konzept – stammt von <strong>DIYTechnologist</strong>: <a href="https://github.com/DIYTechnologist/thea1200_esp_wifi">github.com/DIYTechnologist/thea1200_esp_wifi</a>. Diese Anleitung dokumentiert lediglich einen konkreten, erfolgreich getesteten Aufbau.</p>
 <p>Software: MiamiDX (Holger Kruse / Nordic Global), MUI (Stefan Stuntz), LhA (Stefan Boberg u. a.), ESP-IDF (Espressif), usbipd-win (dorssel). Alle Rechte bei den jeweiligen Autoren.</p>
@@ -300,7 +350,7 @@ Work:MiamiPing aminet.net    ; Namensauflösung (DNS) ok?</code></pre></div>
 <aside class="note warn"><p>⚠️ <strong>Unofficial, use at your own risk.</strong> Neither Retro Games Ltd. nor the author of the ESP32 project supports this guide. Always make backups before changing anything.</p></aside>
 <hr>
 <h2 id="en-contents">Contents</h2>
-<ol><li><a href="#en-1-how-it-works">How it works</a></li><li><a href="#en-2-required-hardware">Required hardware</a></li><li><a href="#en-3-build-and-flash-the-firmware-windows--wsl">Build and flash the firmware (Windows + WSL)</a></li><li><a href="#en-4-write-the-wi-fi-credentials-to-the-esp32">Write the Wi-Fi credentials to the ESP32</a></li><li><a href="#en-5-thea1200-enable-the-serial-port">THEA1200: enable the serial port</a></li><li><a href="#en-6-get-the-software-for-the-workbench">Get the software for the Workbench</a></li><li><a href="#en-7-unpack-and-install-on-the-amiga">Unpack and install on the Amiga</a></li><li><a href="#en-8-set-up-miamidx">Set up MiamiDX</a></li><li><a href="#en-9-test-the-connection">Test the connection</a></li><li><a href="#en-10-troubleshooting">Troubleshooting</a></li><li><a href="#en-11-usage-tips">Usage tips</a></li></ol>
+<ol><li><a href="#en-1-how-it-works">How it works</a></li><li><a href="#en-2-required-hardware">Required hardware</a></li><li><a href="#en-3-build-and-flash-the-firmware-windows--wsl">Build and flash the firmware (Windows + WSL)</a></li><li><a href="#en-4-write-the-wi-fi-credentials-to-the-esp32">Write the Wi-Fi credentials to the ESP32</a></li><li><a href="#en-5-thea1200-enable-the-serial-port">THEA1200: enable the serial port</a></li><li><a href="#en-6-get-the-software-for-the-workbench">Get the software for the Workbench</a></li><li><a href="#en-7-unpack-and-install-on-the-amiga">Unpack and install on the Amiga</a></li><li><a href="#en-8-set-up-miamidx">Set up MiamiDX</a></li><li><a href="#en-9-test-the-connection">Test the connection</a></li><li><a href="#en-10-troubleshooting">Troubleshooting</a></li><li><a href="#en-11-usage-tips">Usage tips</a></li><li><a href="#en-12-extras-browser-e-mail-png-images-and-clock">Extras: browser, e-mail, PNG images and clock</a></li></ol>
 <hr>
 <h2 id="en-1-how-it-works">1. How it works</h2>
 <p>The THEA1200 has neither Wi-Fi nor Ethernet. Internally it runs Linux with a customised version of the Amiga emulator Amiberry.</p>
@@ -466,6 +516,56 @@ Work:MiamiPing aminet.net    ; name resolution (DNS) ok?</code></pre></div>
 <hr>
 <h2 id="en-11-usage-tips">11. Usage tips</h2>
 <ul><li><strong>Keyboard:</strong> the Workbench may start with a US layout. On a German keyboard this means: <code>:</code> = Shift + Ö, <code>&quot;</code> = Shift + Ä, <code>/</code> = key to the right of the full stop, <code>-</code> = ß key, <strong>Y and Z swapped</strong>. Change it via <strong>Prefs → Input</strong>.</li><li><strong>Reboot:</strong> Ctrl + left Amiga + right Amiga. Close programs first and wait a few seconds.</li><li><strong>Ram Disk</strong> is cleared on every reboot – don't install anything permanent there.</li><li><strong>The Workbench only shows files that have an icon (.info).</strong> To show everything: Window → Show → All Files.</li><li><strong>Browsing:</strong> classic Amiga browsers (e.g. AWeb, IBrowse) barely cope with modern HTTPS- and JavaScript-heavy websites. Simple sites, Aminet, FTP, IRC and BBSes work well.</li></ul>
+<hr>
+<h2 id="en-12-extras-browser-e-mail-png-images-and-clock">12. Extras: browser, e-mail, PNG images and clock</h2>
+<p>Optional – once the connection works. Everything here was tested on the THEA1200 (Workbench 3.1, 68020). Put archives on the stick unopened, as in step 6, and unpack them on the Amiga with LhA.</p>
+<h3 id="en-121-first-give-it-more-memory">12.1 First: give it more memory</h3>
+<p>The THEA1200 Workbench starts with little memory. With AmiSSL and YAM that isn't enough: programs crash (e.g. Guru <code>80000008</code>) or connections fail with empty replies.</p>
+<p>Memory is set <strong>in the THEA menu</strong>, not in the <code>.uae</code> file (entries like <code>fastmem_size</code> are ignored): <strong>hold the HOME key for 2 seconds</strong> → Workbench settings → move the <strong>Memory</strong> slider to the maximum (40 MB = 8 MB chip + 32 MB fast). Check in the Shell with <code>avail</code>.</p>
+<h3 id="en-122-https-amissl">12.2 HTTPS: AmiSSL</h3>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Table 7"><table><thead><tr><th scope="col">File</th><th scope="col">Purpose</th></tr></thead><tbody><tr><td><code>AmiSSL-v5-OS3.lha</code></td><td>AmiSSL 5 – needed by AWeb, among others (Aminet <code>util/libs/</code>)</td></tr><tr><td><code>AmiSSL-v6-OS3.lha</code></td><td>AmiSSL 6 – needed by the current YAM (Aminet <code>util/libs/</code>)</td></tr></tbody></table></div>
+<p>Install both with their installers to <code>Work:AmiSSL</code>, <strong>v5 first, then v6</strong>. They coexist fine. Reboot afterwards.</p>
+<h3 id="en-123-browser-aweb">12.3 Browser: AWeb</h3>
+<ul><li><code>ClassAct2Demo.lha</code> (Aminet <code>dev/gui/</code>) – GUI classes AWeb needs. Run the installer and pick the 68020 version.</li><li>Install AWeb APL 3.5 (Aminet <code>comm/www/</code>) to <code>Work:</code> with its installer.</li><li><strong>If AWeb crashes on start (Guru <code>8000000B</code>):</strong> the 68020 build doesn't run on the THEA. Take <code>aweb.000</code> (68000 build) from <code>aweb_3_5_091.lha</code> and replace the <code>AWeb</code> program with it. Rename the original first, e.g. to <code>AWeb.alt</code>.</li><li>If AWeb asks about an unknown certificate on the first HTTPS page, you can confirm it with <strong>Accept</strong>.</li></ul>
+<h3 id="en-124-e-mail-yam">12.4 E-mail: YAM</h3>
+<p>Get the YAM 2.10 nightly build for AmigaOS 3 from <a href="http://nightly.yam.ch/">nightly.yam.ch</a> (needs AmiSSL 6.1 or newer). <strong>Shorten the long file name on the PC</strong>, e.g. to <code>YAM.lha</code> – the Workbench cuts names off at about 30 characters.</p>
+<p>YAM also needs (all on Aminet): <code>codesets</code> and the MUI classes <code>MCC_BetterString</code>, <code>MCC_NList</code>, <code>MCC_TextEditor</code> and <code>MCC_TheBar</code>. From each archive copy only the AmigaOS 3 files:</p>
+<div class="code"><button type="button" class="copy" data-target="en-code-23" aria-label="Copy code">Copy</button><pre data-label="Code"><code id="en-code-23">copy codesets/Libs/AmigaOS3/codesets.library LIBS:
+copy codesets/Charsets LIBS:Charsets ALL QUIET
+copy MCC_NList/Libs/MUI/AmigaOS3/#?.mc? MUI:Libs/mui/</code></pre></div>
+<p>(Repeat the <code>MCC_NList</code> copy line for the other three MCC packages.) Reboot afterwards.</p>
+<p><strong>Account setup</strong> (example for a provider with SSL ports):</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Table 8"><table><thead><tr><th scope="col"></th><th scope="col">Server</th><th scope="col">Port</th><th scope="col">Security</th></tr></thead><tbody><tr><td>Incoming (POP3)</td><td>provider's mail server</td><td><strong>995</strong></td><td>SSL/TLS</td></tr><tr><td>Outgoing (SMTP)</td><td>provider's mail server</td><td><strong>465</strong></td><td>SSL/TLS, authentication on</td></tr></tbody></table></div>
+<aside class="note"><p>💡 <strong>Password and US keyboard:</strong> with the US layout, <code>y</code>/<code>z</code> and special characters end up wrong in the password field – YAM then only says "Couldn't connect". Easiest fix: use a password <strong>without y, z and special characters</strong>.</p></aside>
+<aside class="note"><p>💡 <strong>Debugging YAM:</strong> there is a debug build (<code>YAM.debug</code>). With <code>setenv yamdebug net,stdout</code> and <code>YAM.debug &gt;RAM:log.txt</code> a detailed connection log goes to <code>RAM:log.txt</code>. Delete it afterwards – the file is over 40 MB.</p></aside>
+<h3 id="en-125-png-images-png-datatype">12.5 PNG images: PNG datatype</h3>
+<p>Workbench 3.1 can't show PNG out of the box (YAM's icons are missing then). Other PNG datatypes such as WarpPNG need <code>picture.datatype</code> v43 and don't run here.</p>
+<p>Unpack <code>PNG_dt.lha</code> (Aminet <code>util/dtype/</code>) and copy:</p>
+<div class="code"><button type="button" class="copy" data-target="en-code-24" aria-label="Copy code">Copy</button><pre data-label="Code"><code id="en-code-24">copy PNG_dt/Devs/DataTypes/PNG#? DEVS:DataTypes/
+copy PNG_dt/Classes/DataTypes/png.datatype.020 SYS:Classes/DataTypes/png.datatype
+AddDataTypes REFRESH</code></pre></div>
+<h3 id="en-126-set-the-clock-automatically">12.6 Set the clock automatically</h3>
+<p>The THEA1200 forgets the time when switched off (it then shows 1 January). Mails get a wrong date. Fix: fetch the time from the internet on every connection.</p>
+<p>Unpack <code>sntp.lha</code> (Aminet <code>comm/net/</code>), then:</p>
+<div class="code"><button type="button" class="copy" data-target="en-code-25" aria-label="Copy code">Copy</button><pre data-label="Code"><code id="en-code-25">copy sntp/sntp C:
+setenv TZONE CET-1
+copy ENV:TZONE ENVARC:</code></pre></div>
+<p><code>CET-1</code> is Central European winter time; <code>CET-2</code> in summer. For other time zones adjust the value. Test (Miami online): <code>sntp pool.ntp.org</code>, then <code>date</code>.</p>
+<aside class="note warn"><p>⚠️ <strong>AveNTP</strong> fetches the right time but can't set it on a German Workbench (error <code>Bad args</code>), because it calls the <code>date</code> command with English month names.</p></aside>
+<p>To run it automatically, create a text file <code>S:ZeitSync</code> with this content (e.g. with <code>ed S:ZeitSync</code>):</p>
+<div class="code"><button type="button" class="copy" data-target="en-code-26" aria-label="Copy code">Copy</button><pre data-label="Code"><code id="en-code-26">lab nochmal
+wait 30
+C:sntp &gt;T:sntp.log pool.ntp.org
+search T:sntp.log stratum quiet
+if warn
+  skip nochmal back
+endif
+delete T:sntp.log quiet</code></pre></div>
+<p>and start it in the background at boot:</p>
+<div class="code"><button type="button" class="copy" data-target="en-code-27" aria-label="Copy code">Copy</button><pre data-label="Code"><code id="en-code-27">echo &gt;&gt;S:User-Startup &quot;run &gt;NIL: execute S:ZeitSync&quot;</code></pre></div>
+<p>The script retries every 30 seconds until Miami is online and the time server has answered. (<code>sntp</code> itself reports no error even without a connection, so the script checks its output.) An Amiga Forever update may replace the User-Startup – then enter the <code>echo</code> line again.</p>
+<h3 id="en-127-tip-prepare-commands-on-the-pc">12.7 Tip: prepare commands on the PC</h3>
+<p>Write long command sequences into a text file on the PC, copy it to the stick and run it on the Amiga with <code>execute STICK:file.txt</code>. That saves typing and typos with the US layout. Important: the file needs Unix line endings (LF) – save it in an editor such as Notepad++ or VS Code, not in Windows Notepad.</p>
 <hr>
 <h2 id="en-credits">Credits</h2>
 <p>The real work – firmware and concept – is by <strong>DIYTechnologist</strong>: <a href="https://github.com/DIYTechnologist/thea1200_esp_wifi">github.com/DIYTechnologist/thea1200_esp_wifi</a>. This guide merely documents one specific, successfully tested setup.</p>

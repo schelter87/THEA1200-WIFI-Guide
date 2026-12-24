@@ -31,6 +31,7 @@ Grundlage ist das Open-Source-Projekt **[DIYTechnologist/thea1200_esp_wifi](http
 9. [Verbindung testen](#9-verbindung-testen)
 10. [Fehlersuche](#10-fehlersuche)
 11. [Tipps zur Bedienung](#11-tipps-zur-bedienung)
+12. [Extras: Browser, E-Mail, PNG-Bilder und Uhrzeit](#12-extras-browser-e-mail-png-bilder-und-uhrzeit)
 
 ---
 
@@ -433,6 +434,112 @@ Im Test: 0 % Paketverlust, Antwortzeiten um 50 ms.
 - **Ram Disk** wird bei jedem Neustart geleert – nichts Dauerhaftes dort installieren.
 - **Workbench zeigt nur Dateien mit Symbol (.info).** Alles anzeigen: Fenster → Anzeigen → Alle Dateien.
 - **Browser:** Klassische Amiga-Browser (z. B. AWeb, IBrowse) kommen mit modernen, HTTPS- und JavaScript-lastigen Webseiten kaum zurecht. Gut nutzbar sind einfache Seiten, Aminet, FTP, IRC und Mailboxen.
+
+---
+
+## 12. Extras: Browser, E-Mail, PNG-Bilder und Uhrzeit
+
+Optional – wenn die Verbindung steht. Alles hier wurde auf dem THEA1200 (Workbench 3.1, 68020) getestet. Archive wie in Schritt 6 ungeöffnet auf den Stick legen und auf dem Amiga mit LhA entpacken.
+
+### 12.1 Zuerst: mehr Speicher geben
+
+Die THEA1200-Workbench startet mit wenig Speicher. Mit AmiSSL und YAM reicht das nicht: Programme stürzen ab (z. B. Guru `80000008`) oder Verbindungen brechen mit leeren Antworten ab.
+
+Der Speicher wird **im THEA-Menü** eingestellt, nicht in der `.uae`-Datei (Einträge wie `fastmem_size` werden ignoriert): **HOME-Taste 2 Sekunden halten** → Workbench-Einstellungen → Regler **Speicher** auf das Maximum (40 MB = 8 MB Chip + 32 MB Fast). Prüfen in der Shell mit `avail`.
+
+### 12.2 HTTPS: AmiSSL
+
+| Datei | Wozu |
+|---|---|
+| `AmiSSL-v5-OS3.lha` | AmiSSL 5 – braucht u. a. AWeb (Aminet `util/libs/`) |
+| `AmiSSL-v6-OS3.lha` | AmiSSL 6 – braucht der aktuelle YAM (Aminet `util/libs/`) |
+
+Beide mit ihrem Installer nach `Work:AmiSSL` installieren, **zuerst v5, dann v6**. Sie vertragen sich nebeneinander. Danach neu starten.
+
+### 12.3 Browser: AWeb
+
+- `ClassAct2Demo.lha` (Aminet `dev/gui/`) – Oberflächen-Klassen, die AWeb braucht. Installer starten, 68020-Version wählen.
+- AWeb APL 3.5 (Aminet `comm/www/`) mit dem Installer nach `Work:` installieren.
+- **Stürzt AWeb beim Start ab (Guru `8000000B`):** Die 68020-Version läuft im THEA nicht. Aus `aweb_3_5_091.lha` die Datei `aweb.000` (68000-Version) nehmen und das Programm `AWeb` damit ersetzen. Das Original vorher umbenennen, z. B. in `AWeb.alt`.
+- Fragt AWeb beim ersten HTTPS-Aufruf nach einem unbekannten Zertifikat, kann man es mit **Accept** annehmen.
+
+### 12.4 E-Mail: YAM
+
+YAM 2.10 als Nightly-Build für AmigaOS 3 von [nightly.yam.ch](http://nightly.yam.ch/) laden (braucht AmiSSL 6.1 oder neuer). Den langen Dateinamen **am PC kürzen**, z. B. auf `YAM.lha` – die Workbench schneidet Namen ab etwa 30 Zeichen ab.
+
+YAM braucht zusätzlich (alles Aminet): `codesets` und die MUI-Klassen `MCC_BetterString`, `MCC_NList`, `MCC_TextEditor` und `MCC_TheBar`. Aus jedem Archiv nur die AmigaOS-3-Dateien kopieren:
+
+```
+copy codesets/Libs/AmigaOS3/codesets.library LIBS:
+copy codesets/Charsets LIBS:Charsets ALL QUIET
+copy MCC_NList/Libs/MUI/AmigaOS3/#?.mc? MUI:Libs/mui/
+```
+
+(Die `copy`-Zeile für `MCC_NList` entsprechend für die anderen drei MCC-Pakete wiederholen.) Danach neu starten.
+
+**Konto einrichten** (Beispiel für einen Anbieter mit SSL-Ports):
+
+| | Server | Port | Sicherheit |
+|---|---|---|---|
+| Empfang (POP3) | Mailserver des Anbieters | **995** | SSL/TLS |
+| Versand (SMTP) | Mailserver des Anbieters | **465** | SSL/TLS, Authentifizierung an |
+
+> 💡 **Passwort und US-Tastatur:** Mit dem US-Layout landen `y`/`z` und Sonderzeichen falsch im Passwortfeld – YAM meldet dann nur „Couldn't connect“. Am einfachsten ein Passwort **ohne y, z und Sonderzeichen** verwenden.
+
+> 💡 **Fehlersuche bei YAM:** Es gibt eine Debug-Version (`YAM.debug`). Mit `setenv yamdebug net,stdout` und `YAM.debug >RAM:log.txt` landet ein genaues Protokoll der Verbindung in `RAM:log.txt`. Danach wieder löschen – die Datei ist über 40 MB groß.
+
+### 12.5 PNG-Bilder: PNG-Datatype
+
+Die Workbench 3.1 kann von sich aus kein PNG (YAM-Symbole fehlen dann). Andere PNG-Datatypes wie WarpPNG brauchen `picture.datatype` v43 und laufen hier nicht.
+
+`PNG_dt.lha` (Aminet `util/dtype/`) entpacken und kopieren:
+
+```
+copy PNG_dt/Devs/DataTypes/PNG#? DEVS:DataTypes/
+copy PNG_dt/Classes/DataTypes/png.datatype.020 SYS:Classes/DataTypes/png.datatype
+AddDataTypes REFRESH
+```
+
+### 12.6 Uhrzeit automatisch stellen
+
+Der THEA1200 vergisst beim Ausschalten die Uhrzeit (sie steht danach auf dem 1. Januar). Mails bekommen dann ein falsches Datum. Lösung: die Zeit bei jeder Verbindung aus dem Internet holen.
+
+`sntp.lha` (Aminet `comm/net/`) entpacken, dann:
+
+```
+copy sntp/sntp C:
+setenv TZONE CET-1
+copy ENV:TZONE ENVARC:
+```
+
+`CET-1` ist die deutsche Winterzeit; im Sommer `CET-2`. Test (Miami online): `sntp pool.ntp.org`, dann `date`.
+
+> ⚠️ **AveNTP** holt zwar die richtige Zeit, kann sie mit einer deutschen Workbench aber nicht setzen (Fehler `Bad args`), weil es den Befehl `date` mit englischen Monatsnamen aufruft.
+
+Damit es automatisch läuft, eine Textdatei `S:ZeitSync` mit diesem Inhalt anlegen (z. B. mit `ed S:ZeitSync`):
+
+```
+lab nochmal
+wait 30
+C:sntp >T:sntp.log pool.ntp.org
+search T:sntp.log stratum quiet
+if warn
+  skip nochmal back
+endif
+delete T:sntp.log quiet
+```
+
+und beim Start im Hintergrund aufrufen:
+
+```
+echo >>S:User-Startup "run >NIL: execute S:ZeitSync"
+```
+
+Das Skript versucht es alle 30 Sekunden, bis Miami online ist und der Zeitserver geantwortet hat. (`sntp` selbst meldet auch ohne Verbindung keinen Fehler, deshalb prüft das Skript die Ausgabe.) Ein Amiga-Forever-Update kann die User-Startup ersetzen – dann die `echo`-Zeile erneut eingeben.
+
+### 12.7 Tipp: Befehle vom PC aus vorbereiten
+
+Lange Befehlsfolgen am PC in eine Textdatei schreiben, auf den Stick kopieren und auf dem Amiga mit `execute STICK:datei.txt` ausführen. Das spart Tipparbeit und Tippfehler mit dem US-Layout. Wichtig: Die Datei braucht Unix-Zeilenenden (LF) – in einem Editor wie Notepad++ oder VS Code speichern, nicht im Windows-Editor.
 
 ---
 

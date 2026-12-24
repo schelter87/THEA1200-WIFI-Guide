@@ -31,6 +31,7 @@ It is based on the open-source project **[DIYTechnologist/thea1200_esp_wifi](htt
 9. [Test the connection](#9-test-the-connection)
 10. [Troubleshooting](#10-troubleshooting)
 11. [Usage tips](#11-usage-tips)
+12. [Extras: browser, e-mail, PNG images and clock](#12-extras-browser-e-mail-png-images-and-clock)
 
 ---
 
@@ -433,6 +434,112 @@ In testing: 0 % packet loss, round-trip times around 50 ms.
 - **Ram Disk** is cleared on every reboot – don't install anything permanent there.
 - **The Workbench only shows files that have an icon (.info).** To show everything: Window → Show → All Files.
 - **Browsing:** classic Amiga browsers (e.g. AWeb, IBrowse) barely cope with modern HTTPS- and JavaScript-heavy websites. Simple sites, Aminet, FTP, IRC and BBSes work well.
+
+---
+
+## 12. Extras: browser, e-mail, PNG images and clock
+
+Optional – once the connection works. Everything here was tested on the THEA1200 (Workbench 3.1, 68020). Put archives on the stick unopened, as in step 6, and unpack them on the Amiga with LhA.
+
+### 12.1 First: give it more memory
+
+The THEA1200 Workbench starts with little memory. With AmiSSL and YAM that isn't enough: programs crash (e.g. Guru `80000008`) or connections fail with empty replies.
+
+Memory is set **in the THEA menu**, not in the `.uae` file (entries like `fastmem_size` are ignored): **hold the HOME key for 2 seconds** → Workbench settings → move the **Memory** slider to the maximum (40 MB = 8 MB chip + 32 MB fast). Check in the Shell with `avail`.
+
+### 12.2 HTTPS: AmiSSL
+
+| File | Purpose |
+|---|---|
+| `AmiSSL-v5-OS3.lha` | AmiSSL 5 – needed by AWeb, among others (Aminet `util/libs/`) |
+| `AmiSSL-v6-OS3.lha` | AmiSSL 6 – needed by the current YAM (Aminet `util/libs/`) |
+
+Install both with their installers to `Work:AmiSSL`, **v5 first, then v6**. They coexist fine. Reboot afterwards.
+
+### 12.3 Browser: AWeb
+
+- `ClassAct2Demo.lha` (Aminet `dev/gui/`) – GUI classes AWeb needs. Run the installer and pick the 68020 version.
+- Install AWeb APL 3.5 (Aminet `comm/www/`) to `Work:` with its installer.
+- **If AWeb crashes on start (Guru `8000000B`):** the 68020 build doesn't run on the THEA. Take `aweb.000` (68000 build) from `aweb_3_5_091.lha` and replace the `AWeb` program with it. Rename the original first, e.g. to `AWeb.alt`.
+- If AWeb asks about an unknown certificate on the first HTTPS page, you can confirm it with **Accept**.
+
+### 12.4 E-mail: YAM
+
+Get the YAM 2.10 nightly build for AmigaOS 3 from [nightly.yam.ch](http://nightly.yam.ch/) (needs AmiSSL 6.1 or newer). **Shorten the long file name on the PC**, e.g. to `YAM.lha` – the Workbench cuts names off at about 30 characters.
+
+YAM also needs (all on Aminet): `codesets` and the MUI classes `MCC_BetterString`, `MCC_NList`, `MCC_TextEditor` and `MCC_TheBar`. From each archive copy only the AmigaOS 3 files:
+
+```
+copy codesets/Libs/AmigaOS3/codesets.library LIBS:
+copy codesets/Charsets LIBS:Charsets ALL QUIET
+copy MCC_NList/Libs/MUI/AmigaOS3/#?.mc? MUI:Libs/mui/
+```
+
+(Repeat the `MCC_NList` copy line for the other three MCC packages.) Reboot afterwards.
+
+**Account setup** (example for a provider with SSL ports):
+
+| | Server | Port | Security |
+|---|---|---|---|
+| Incoming (POP3) | provider's mail server | **995** | SSL/TLS |
+| Outgoing (SMTP) | provider's mail server | **465** | SSL/TLS, authentication on |
+
+> 💡 **Password and US keyboard:** with the US layout, `y`/`z` and special characters end up wrong in the password field – YAM then only says "Couldn't connect". Easiest fix: use a password **without y, z and special characters**.
+
+> 💡 **Debugging YAM:** there is a debug build (`YAM.debug`). With `setenv yamdebug net,stdout` and `YAM.debug >RAM:log.txt` a detailed connection log goes to `RAM:log.txt`. Delete it afterwards – the file is over 40 MB.
+
+### 12.5 PNG images: PNG datatype
+
+Workbench 3.1 can't show PNG out of the box (YAM's icons are missing then). Other PNG datatypes such as WarpPNG need `picture.datatype` v43 and don't run here.
+
+Unpack `PNG_dt.lha` (Aminet `util/dtype/`) and copy:
+
+```
+copy PNG_dt/Devs/DataTypes/PNG#? DEVS:DataTypes/
+copy PNG_dt/Classes/DataTypes/png.datatype.020 SYS:Classes/DataTypes/png.datatype
+AddDataTypes REFRESH
+```
+
+### 12.6 Set the clock automatically
+
+The THEA1200 forgets the time when switched off (it then shows 1 January). Mails get a wrong date. Fix: fetch the time from the internet on every connection.
+
+Unpack `sntp.lha` (Aminet `comm/net/`), then:
+
+```
+copy sntp/sntp C:
+setenv TZONE CET-1
+copy ENV:TZONE ENVARC:
+```
+
+`CET-1` is Central European winter time; `CET-2` in summer. For other time zones adjust the value. Test (Miami online): `sntp pool.ntp.org`, then `date`.
+
+> ⚠️ **AveNTP** fetches the right time but can't set it on a German Workbench (error `Bad args`), because it calls the `date` command with English month names.
+
+To run it automatically, create a text file `S:ZeitSync` with this content (e.g. with `ed S:ZeitSync`):
+
+```
+lab nochmal
+wait 30
+C:sntp >T:sntp.log pool.ntp.org
+search T:sntp.log stratum quiet
+if warn
+  skip nochmal back
+endif
+delete T:sntp.log quiet
+```
+
+and start it in the background at boot:
+
+```
+echo >>S:User-Startup "run >NIL: execute S:ZeitSync"
+```
+
+The script retries every 30 seconds until Miami is online and the time server has answered. (`sntp` itself reports no error even without a connection, so the script checks its output.) An Amiga Forever update may replace the User-Startup – then enter the `echo` line again.
+
+### 12.7 Tip: prepare commands on the PC
+
+Write long command sequences into a text file on the PC, copy it to the stick and run it on the Amiga with `execute STICK:file.txt`. That saves typing and typos with the US layout. Important: the file needs Unix line endings (LF) – save it in an editor such as Notepad++ or VS Code, not in Windows Notepad.
 
 ---
 
