@@ -477,6 +477,15 @@ copy MCC_NList/Libs/MUI/AmigaOS3/#?.mc? MUI:Libs/mui/
 
 (Die `copy`-Zeile für `MCC_NList` entsprechend für die anderen drei MCC-Pakete wiederholen.) Danach neu starten.
 
+**YAM auf Deutsch:** Die deutsche Übersetzung liegt im Ordner `Catalogs/german`, die Workbench 3.1 sucht aber nach `deutsch`. Einmal kopieren, dann YAM neu starten:
+
+```
+makedir Work:YAM/Catalogs/deutsch
+copy Work:YAM/Catalogs/german/YAM.catalog Work:YAM/Catalogs/deutsch/
+```
+
+Einzelne neuere Texte bleiben englisch, weil die Übersetzung etwas älter ist als der Nightly-Build.
+
 **Konto einrichten** (Beispiel für einen Anbieter mit SSL-Ports):
 
 | | Server | Port | Sicherheit |
@@ -519,6 +528,7 @@ copy ENV:TZONE ENVARC:
 Damit es automatisch läuft, eine Textdatei `S:ZeitSync` mit diesem Inhalt anlegen (z. B. mit `ed S:ZeitSync`):
 
 ```
+failat 21
 lab nochmal
 wait 30
 C:sntp >T:sntp.log pool.ntp.org
@@ -535,7 +545,7 @@ und beim Start im Hintergrund aufrufen:
 echo >>S:User-Startup "run >NIL: execute S:ZeitSync"
 ```
 
-Das Skript versucht es alle 30 Sekunden, bis Miami online ist und der Zeitserver geantwortet hat. (`sntp` selbst meldet auch ohne Verbindung keinen Fehler, deshalb prüft das Skript die Ausgabe.) Ein Amiga-Forever-Update kann die User-Startup ersetzen – dann die `echo`-Zeile erneut eingeben.
+Das Skript versucht es alle 30 Sekunden, bis Miami online ist und der Zeitserver geantwortet hat. `failat 21` verhindert, dass das Skript abbricht, wenn `sntp` vor dem Start von Miami einen Fehler meldet (`Couldn't open bsdsocket.library`). Ob die Zeit gestellt wurde, erkennt das Skript am Wort „stratum“ in der Ausgabe. Ein Amiga-Forever-Update kann die User-Startup ersetzen – dann die `echo`-Zeile erneut eingeben.
 
 ### 12.7 Tipp: Befehle vom PC aus vorbereiten
 

@@ -477,6 +477,15 @@ copy MCC_NList/Libs/MUI/AmigaOS3/#?.mc? MUI:Libs/mui/
 
 (Repeat the `MCC_NList` copy line for the other three MCC packages.) Reboot afterwards.
 
+**YAM in German:** the German translation is in `Catalogs/german`, but a German Workbench 3.1 looks for `deutsch`. Copy it once, then restart YAM:
+
+```
+makedir Work:YAM/Catalogs/deutsch
+copy Work:YAM/Catalogs/german/YAM.catalog Work:YAM/Catalogs/deutsch/
+```
+
+A few newer texts stay in English because the translation is slightly older than the nightly build.
+
 **Account setup** (example for a provider with SSL ports):
 
 | | Server | Port | Security |
@@ -519,6 +528,7 @@ copy ENV:TZONE ENVARC:
 To run it automatically, create a text file `S:ZeitSync` with this content (e.g. with `ed S:ZeitSync`):
 
 ```
+failat 21
 lab nochmal
 wait 30
 C:sntp >T:sntp.log pool.ntp.org
@@ -535,7 +545,7 @@ and start it in the background at boot:
 echo >>S:User-Startup "run >NIL: execute S:ZeitSync"
 ```
 
-The script retries every 30 seconds until Miami is online and the time server has answered. (`sntp` itself reports no error even without a connection, so the script checks its output.) An Amiga Forever update may replace the User-Startup – then enter the `echo` line again.
+The script retries every 30 seconds until Miami is online and the time server has answered. `failat 21` keeps the script from aborting when `sntp` reports an error before Miami is running (`Couldn't open bsdsocket.library`). The script recognises success by the word "stratum" in the output. An Amiga Forever update may replace the User-Startup – then enter the `echo` line again.
 
 ### 12.7 Tip: prepare commands on the PC
 
