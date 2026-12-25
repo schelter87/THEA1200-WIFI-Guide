@@ -462,6 +462,7 @@ Beide mit ihrem Installer nach `Work:AmiSSL` installieren, **zuerst v5, dann v6*
 - AWeb APL 3.5 (Aminet `comm/www/`) mit dem Installer nach `Work:` installieren.
 - **Stürzt AWeb beim Start ab (Guru `8000000B`):** Die 68020-Version läuft im THEA nicht. Aus `aweb_3_5_091.lha` die Datei `aweb.000` (68000-Version) nehmen und das Programm `AWeb` damit ersetzen. Das Original vorher umbenennen, z. B. in `AWeb.alt`.
 - Fragt AWeb beim ersten HTTPS-Aufruf nach einem unbekannten Zertifikat, kann man es mit **Accept** annehmen.
+- **Moderne Seiten über FrogFind öffnen:** Viele heutige Webseiten (viel JavaScript, nur HTTPS) kann AWeb nicht darstellen, manche bringen es sogar zum Absturz. [FrogFind](http://frogfind.com/) ist eine Suchmaschine für alte Computer: Sie läuft über einfaches HTTP und liefert gefundene Seiten in vereinfachter Form aus. Als Startseite eintragen unter **Einstellungen → Netzwerkeinstellungen → Optionen → Homepage**: `http://frogfind.com/`. Im Feld **Auto-Suche URL** darunter `http://frogfind.com/?q=%s` eintragen, dann sucht AWeb Begriffe aus der Adresszeile direkt über FrogFind. Mit **Speichern** bestätigen.
 
 ### 12.4 E-Mail: YAM
 
@@ -494,6 +495,10 @@ Einzelne neuere Texte bleiben englisch, weil die Übersetzung etwas älter ist a
 | Versand (SMTP) | Mailserver des Anbieters | **465** | SSL/TLS, Authentifizierung an |
 
 > 💡 **Passwort und US-Tastatur:** Mit dem US-Layout landen `y`/`z` und Sonderzeichen falsch im Passwortfeld – YAM meldet dann nur „Couldn't connect“. Am einfachsten ein Passwort **ohne y, z und Sonderzeichen** verwenden.
+
+> 💡 **Zugangsdaten genau prüfen:** Die Angaben oben sind nur ein Beispiel. Vor dem ersten Abruf in den Hilfeseiten des eigenen Mailanbieters nachsehen und alles einzeln vergleichen: Servernamen für POP3 und SMTP, Ports, Verschlüsselung (SSL/TLS oder STARTTLS), Benutzername (oft die volle Mailadresse, manchmal ein eigener Kontoname) und Passwort. Manche Anbieter verlangen außerdem, dass POP3 in den Kontoeinstellungen erst freigeschaltet wird.
+
+> 💡 **Fehler beim Befehl „USER“:** Meldet YAM, der Server habe auf `USER` falsch geantwortet, obwohl alles schon einmal funktioniert hat, sperrt der Server meist nur kurz – etwa nach einem abgebrochenen Abruf oder vielen Versuchen hintereinander. Dann 10–15 Minuten warten, statt mehrmals auf **Holen** zu klicken. Kommt der Fehler bei einer neuen Einrichtung, Benutzername, Passwort und Port prüfen (siehe oben) und sicherstellen, dass genug Speicher frei ist (12.1).
 
 > 💡 **Fehlersuche bei YAM:** Es gibt eine Debug-Version (`YAM.debug`). Mit `setenv yamdebug net,stdout` und `YAM.debug >RAM:log.txt` landet ein genaues Protokoll der Verbindung in `RAM:log.txt`. Danach wieder löschen – die Datei ist über 40 MB groß.
 

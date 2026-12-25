@@ -462,6 +462,7 @@ Install both with their installers to `Work:AmiSSL`, **v5 first, then v6**. They
 - Install AWeb APL 3.5 (Aminet `comm/www/`) to `Work:` with its installer.
 - **If AWeb crashes on start (Guru `8000000B`):** the 68020 build doesn't run on the THEA. Take `aweb.000` (68000 build) from `aweb_3_5_091.lha` and replace the `AWeb` program with it. Rename the original first, e.g. to `AWeb.alt`.
 - If AWeb asks about an unknown certificate on the first HTTPS page, you can confirm it with **Accept**.
+- **Open modern sites through FrogFind:** many of today's websites (heavy JavaScript, HTTPS only) can't be shown by AWeb, and some even crash it. [FrogFind](http://frogfind.com/) is a search engine for vintage computers: it runs over plain HTTP and serves the pages it finds in a simplified form. Set it as the start page under **Settings → Network settings → Options → Homepage**: `http://frogfind.com/`. Put `http://frogfind.com/?q=%s` in the **Auto-search URL** field below it, so AWeb searches terms typed into the address bar via FrogFind. Confirm with **Save**.
 
 ### 12.4 E-mail: YAM
 
@@ -494,6 +495,10 @@ A few newer texts stay in English because the translation is slightly older than
 | Outgoing (SMTP) | provider's mail server | **465** | SSL/TLS, authentication on |
 
 > 💡 **Password and US keyboard:** with the US layout, `y`/`z` and special characters end up wrong in the password field – YAM then only says "Couldn't connect". Easiest fix: use a password **without y, z and special characters**.
+
+> 💡 **Check the account details carefully:** the values above are only an example. Before the first fetch, look up your mail provider's help pages and compare everything one by one: server names for POP3 and SMTP, ports, encryption (SSL/TLS or STARTTLS), user name (often the full e-mail address, sometimes a separate account name) and password. Some providers also require POP3 to be enabled in the account settings first.
+
+> 💡 **Error on the "USER" command:** if YAM says the server answered `USER` incorrectly although everything worked before, the server is usually blocking you briefly – for example after an aborted fetch or many attempts in a row. Wait 10–15 minutes instead of clicking **Get** repeatedly. If the error appears on a fresh setup, check user name, password and port (see above) and make sure enough memory is free (12.1).
 
 > 💡 **Debugging YAM:** there is a debug build (`YAM.debug`). With `setenv yamdebug net,stdout` and `YAM.debug >RAM:log.txt` a detailed connection log goes to `RAM:log.txt`. Delete it afterwards – the file is over 40 MB.
 
