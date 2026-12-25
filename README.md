@@ -31,7 +31,7 @@ Grundlage ist das Open-Source-Projekt **[DIYTechnologist/thea1200_esp_wifi](http
 9. [Verbindung testen](#9-verbindung-testen)
 10. [Fehlersuche](#10-fehlersuche)
 11. [Tipps zur Bedienung](#11-tipps-zur-bedienung)
-12. [Extras: Browser, E-Mail, PNG-Bilder und Uhrzeit](#12-extras-browser-e-mail-png-bilder-und-uhrzeit)
+12. [Extras: Browser, E-Mail, PNG-Bilder, Uhrzeit und Musik](#12-extras-browser-e-mail-png-bilder-uhrzeit-und-musik)
 
 ---
 
@@ -437,9 +437,9 @@ Im Test: 0 % Paketverlust, Antwortzeiten um 50 ms.
 
 ---
 
-## 12. Extras: Browser, E-Mail, PNG-Bilder und Uhrzeit
+## 12. Extras: Browser, E-Mail, PNG-Bilder, Uhrzeit und Musik
 
-Optional – wenn die Verbindung steht. Alles hier wurde auf dem THEA1200 (Workbench 3.1, 68020) getestet. Archive wie in Schritt 6 ungeöffnet auf den Stick legen und auf dem Amiga mit LhA entpacken.
+Optional – wenn die Verbindung steht. Alles hier wurde auf dem THEA1200 (Workbench 3.1, 68020 **ohne FPU**) getestet. Archive wie in Schritt 6 ungeöffnet auf den Stick legen und auf dem Amiga mit LhA entpacken.
 
 ### 12.1 Zuerst: mehr Speicher geben
 
@@ -460,7 +460,7 @@ Beide mit ihrem Installer nach `Work:AmiSSL` installieren, **zuerst v5, dann v6*
 
 - `ClassAct2Demo.lha` (Aminet `dev/gui/`) – Oberflächen-Klassen, die AWeb braucht. Installer starten, 68020-Version wählen.
 - AWeb APL 3.5 (Aminet `comm/www/`) mit dem Installer nach `Work:` installieren.
-- **Stürzt AWeb beim Start ab (Guru `8000000B`):** Die 68020-Version läuft im THEA nicht. Aus `aweb_3_5_091.lha` die Datei `aweb.000` (68000-Version) nehmen und das Programm `AWeb` damit ersetzen. Das Original vorher umbenennen, z. B. in `AWeb.alt`.
+- **Stürzt AWeb beim Start ab (Guru `8000000B`):** Die 68020-Version braucht eine FPU, die der THEA nicht hat (siehe 12.8). Aus `aweb_3_5_091.lha` die Datei `aweb.000` (68000-Version) nehmen und das Programm `AWeb` damit ersetzen. Das Original vorher umbenennen, z. B. in `AWeb.alt`.
 - Fragt AWeb beim ersten HTTPS-Aufruf nach einem unbekannten Zertifikat, kann man es mit **Accept** annehmen.
 - **Moderne Seiten über FrogFind öffnen:** Viele heutige Webseiten (viel JavaScript, nur HTTPS) kann AWeb nicht darstellen, manche bringen es sogar zum Absturz. [FrogFind](http://frogfind.com/) ist eine Suchmaschine für alte Computer: Sie läuft über einfaches HTTP und liefert gefundene Seiten in vereinfachter Form aus. Als Startseite eintragen unter **Einstellungen → Netzwerkeinstellungen → Optionen → Homepage**: `http://frogfind.com/`. Im Feld **Auto-Suche URL** darunter `http://frogfind.com/?q=%s` eintragen, dann sucht AWeb Begriffe aus der Adresszeile direkt über FrogFind. Mit **Speichern** bestätigen. Alternativ gibt es die deutsche Seite `http://frogfind.de/` (Suche: `http://frogfind.de/?q=%s`); sie sperrt bei bestimmten Suchbegriffen allerdings für eine Weile.
 
@@ -555,6 +555,65 @@ Das Skript versucht es alle 30 Sekunden, bis Miami online ist und der Zeitserver
 ### 12.7 Tipp: Befehle vom PC aus vorbereiten
 
 Lange Befehlsfolgen am PC in eine Textdatei schreiben, auf den Stick kopieren und auf dem Amiga mit `execute STICK:datei.txt` ausführen. Das spart Tipparbeit und Tippfehler mit dem US-Layout. Wichtig: Die Datei braucht Unix-Zeilenenden (LF) – in einem Editor wie Notepad++ oder VS Code speichern, nicht im Windows-Editor.
+
+**Eigene Abkürzungen:** Mit `echo >>S:Shell-Startup "alias name befehl []"` legt man Kurzbefehle an, die in jeder neuen Shell gelten (`alias` zeigt alle). Steht ein Name doppelt in der Datei, gilt die letzte Zeile. Beispiel für eine Notiz: `alias notiz ed Work:Notizen.txt`.
+
+**Symbol für eine Textdatei:** Eine mit Ed angelegte Datei hat kein Symbol, und „fixieren“ legt bei Workbench 3.1 keins an. Einfach ein vorhandenes Projekt-Symbol kopieren (z. B. `copy Work:MiamiDx.guide.info Work:Notizen.txt.info`), dann unter **Piktogramm → Informationen** als Standardprogramm `C:Ed` eintragen. Mit **auslagern** liegt es dauerhaft auf der Workbench.
+
+### 12.8 Musik: MP3 und Amiga-Module
+
+**Ergebnis vorweg:** MP3 läuft flüssig, wenn die Dateien vorher am PC auf **22050 Hz** umgewandelt werden – in der Shell mit **MPEGA** sogar in Stereo. Mit 44,1 oder 48 kHz ist der THEA zu langsam. Video (MP4 & Co.) ist auf einem 68020 nicht machbar.
+
+**Benötigte Pakete (Aminet):**
+
+| Paket | Wozu |
+|---|---|
+| `mus/play/MPEGA35.lha` | MP3-Player für die Shell |
+| `util/libs/mpega_library.lha` | MP3-Decoder, den alle Player brauchen |
+| `mus/play/hippoplayer.lha` + `mus/play/hippoplayerupdate.lha` | Player mit Oberfläche; MP3 erst ab dem Update (2.67) |
+| `driver/audio/ahiusr_4.18.lha` | AHI-Audiosystem (optional, siehe unten) |
+
+**mpega.library:** Aus dem Archiv die Version **ohne FPU** nehmen und dabei umbenennen:
+
+```
+copy mpega_library/libs/mpega020.library LIBS:mpega.library
+```
+
+**MPEGA in der Shell:**
+
+```
+copy mpega/mpega C:
+mpega -q 1 -p 10 -t 3000 STICK:lied.mp3
+```
+
+`-q 1` = mittlere Qualität, `-p 10` = höhere Priorität, `-t 3000` = 3 Sekunden Puffer, `-m` = Mono. Stoppen mit **Ctrl+C**. Bequemer mit Abkürzungen in der `S:Shell-Startup` (Leerzeichen vor `[]` nicht vergessen):
+
+```
+echo >>S:Shell-Startup "alias mp3 mpega -m -q 1 -p 10 -t 3000 []"
+echo >>S:Shell-Startup "alias mp3st mpega -q 1 -p 10 -t 3000 []"
+```
+
+In jeder neuen Shell dann einfach `mp3st STICK:lied.mp3`.
+
+**MP3s am PC vorbereiten** (z. B. mit Shotcut oder Audacity): **22050 Hz, 128 kbit/s, Stereo**. Die Abtastrate entscheidet, die Bitrate (128 oder 192) spielt kaum eine Rolle. Kurze Dateinamen ohne Umlaute.
+
+**HippoPlayer:** Grundpaket entpacken, die Libraries aus `HippoSupport/Libs` nach `LIBS:` kopieren (die vorhandene `reqtools.library` nicht überschreiben), dann aus dem Update `HiP` über die alte Version, `HippoPlayer.group` nach `S:` und `playsid.library` nach `LIBS:` kopieren. MP3-Einstellungen unter **Pr → Play-2** (MPEGA quality, freq. div., Sample buffer). Für klassische Amiga-Module (MOD usw.) ist HippoPlayer ideal – die spielt der Soundchip direkt, ohne CPU-Last.
+
+**Was nicht geklappt hat:**
+
+| Versuch | Ergebnis | Grund / Ausweg |
+|---|---|---|
+| MP3 mit 48 kHz (oder 44,1 kHz) | Wiedergabe leiert wie eine zu langsame Schallplatte | CPU zu langsam. Am PC auf 22050 Hz umwandeln. |
+| MPEGA mit `-q 2` (beste Qualität) | leiert | zu viel Rechenarbeit; `-q 1` nehmen |
+| `mpega ?` für die Hilfe | „Unable to open MPEG Audio stream '?'“ | Hilfe zeigt `mpega` ohne Argumente |
+| MPEGA ohne Library | „Can't find mpega.library“ | `mpega_library.lha` installieren (s. o.) |
+| CPU-Geschwindigkeit / JIT im THEA-Menü erhöhen | keine Besserung | steht ab Werk schon auf Maximum, CPU JIT und FPU JIT sind an |
+| HippoPlayer mit MP3 | läuft, knackt aber hörbar mehr als MPEGA in der Shell | Oberfläche kostet Rechenzeit; größerer Sample buffer und Priorität +1 helfen nur wenig |
+| HippoPlayer über AHI (Paula 8 bit stereo++) | statt Knacken leichtes Rauschen | 8-Bit-Ausgabe; Master volume hochdrehen hilft etwas |
+| **AmigaAMP 3** (`mus/play/AmigaAMP3-68k.lha`) | Absturz beim Start, Guru `8000000B` | braucht eine FPU – der THEA hat keine (s. u.) |
+| AHI-Modus „Paula: DMA 8 bit stereo“ | keine Frequenz einstellbar | feste Rate; „8 bit stereo++“ mit 22050 Hz nehmen |
+
+> ⚠️ **Der THEA1200 hat keine FPU.** Der Befehl `cpu` zeigt nur „68020“ – der Eintrag `fpu_model=68881` in der `.uae` wird ignoriert. Programme, die eine FPU brauchen, stürzen mit Guru `8000000B` ab (so AWeb in der 68020-Version und AmigaAMP 3). Deshalb immer die Versionen für **68000** oder **68020 ohne FPU** nehmen, bei Libraries z. B. `mpega020.library` statt `mpega020FPU.library`.
 
 ---
 
